@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { PlanItem } from '../types';
 import { X, MapPin, CheckCircle2, Star, Clock, Tag, ArrowRight } from 'lucide-react';
-import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
+import { useEscapeKey, useModalFocus, useBodyScrollLock } from '../hooks/useModalHooks';
 
 interface PlanDetailModalProps {
   plan: PlanItem | null;
@@ -19,6 +19,7 @@ export const PlanDetailModal: React.FC<PlanDetailModalProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEscapeKey(isOpen, onClose);
+  useBodyScrollLock(isOpen);
   useModalFocus(isOpen, dialogRef);
 
   if (!isOpen || !plan) return null;

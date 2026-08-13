@@ -20,6 +20,7 @@ import { COMPANY_INFO, IMAGES, PLANS_DATA, ROUTE_LOCATIONS, DIFFERENTIATORS } fr
 import { PlanItem, BookingRequest, PocketBaseCollectionStatus, MeilisearchStats, UmamiEvent } from './types';
 
 import { TechStackBar } from './components/TechStackBar';
+import { useEscapeKey, useBodyScrollLock } from './hooks/useModalHooks';
 
 const MeilisearchModal = lazy(() => import('./components/MeilisearchModal'));
 const PocketBaseBookingModal = lazy(() => import('./components/PocketBaseBookingModal'));
@@ -50,6 +51,9 @@ export default function App() {
   // Navigation State
   const [activeTab, setActiveTab] = useState<'inicio' | 'planes' | 'rutas' | 'contacto'>('inicio');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEscapeKey(mobileMenuOpen, () => setMobileMenuOpen(false));
+  useBodyScrollLock(mobileMenuOpen);
 
   // Contact Form State
   const [contactForm, setContactForm] = useState({ name: '', email: '', phone: '', message: '' });
@@ -604,7 +608,7 @@ export default function App() {
             </div>
 
             {/* Plans Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 [&>*]:content-visibility-auto [&>*]:contain-intrinsic-size-500px">
               {PLANS_DATA
                 .filter(p => activeCategoryFilter === 'Todos' || p.category === activeCategoryFilter)
                 .map((plan) => (
@@ -676,7 +680,7 @@ export default function App() {
               <InteractiveMap selectedCategory={activeCategoryFilter} />
             </Suspense>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 [&>*]:content-visibility-auto [&>*]:contain-intrinsic-size-500px">
               {ROUTE_LOCATIONS.map((route) => (
                 <div key={route.id} className="bg-white p-5 rounded-xl editorial-border shadow-sm space-y-3">
                   <img src={route.image} alt={route.name} loading="lazy" decoding="async" className="w-full h-40 object-cover rounded-lg" />

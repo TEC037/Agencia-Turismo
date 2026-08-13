@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Database, CheckCircle2, X, Send, Calendar, Users, MapPin, Phone, Mail, User } from 'lucide-react';
 import { PlanItem, BookingRequest, PocketBaseCollectionStatus } from '../types';
 import { COMPANY_INFO } from '../data/companyData';
-import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
+import { useEscapeKey, useModalFocus, useBodyScrollLock } from '../hooks/useModalHooks';
 import { generateBookingId, isValidPhone, PHONE_REGEX } from '../utils/validation';
 
 interface PocketBaseBookingModalProps {
@@ -41,6 +41,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
   }, []);
 
   useEscapeKey(isOpen, onClose);
+  useBodyScrollLock(isOpen);
   useModalFocus(isOpen, dialogRef);
 
   if (!isOpen || !plan) return null;
@@ -101,7 +102,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
 
         {confirmedBooking ? (
           /* Confirmation View */
-          <div className="p-6 text-center space-y-4">
+          <div role="status" aria-live="polite" className="p-6 text-center space-y-4">
             <div className="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto shadow-inner">
               <CheckCircle2 className="w-10 h-10" />
             </div>

@@ -17,6 +17,17 @@ export function useEscapeKey(active: boolean, onEscape: () => void) {
   }, [active]);
 }
 
+export function useBodyScrollLock(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [active]);
+}
+
 export function useModalFocus(active: boolean, containerRef: RefObject<HTMLElement | null>) {
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
 

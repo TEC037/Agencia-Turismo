@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Database, Search, Map, BarChart3, Cloud, Layers, X, Server, Cpu } from 'lucide-react';
 import { PocketBaseCollectionStatus, MeilisearchStats, UmamiEvent, BookingRequest } from '../types';
 import { COMPANY_INFO } from '../data/companyData';
-import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
+import { useEscapeKey, useModalFocus, useBodyScrollLock } from '../hooks/useModalHooks';
 
 interface TechDrawerProps {
   isOpen: boolean;
@@ -24,6 +24,7 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEscapeKey(isOpen, onClose);
+  useBodyScrollLock(isOpen);
   useModalFocus(isOpen, dialogRef);
 
   if (!isOpen) return null;

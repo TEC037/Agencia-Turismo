@@ -56,6 +56,11 @@
   background: #006951;
 }
 
+/* Skip-link target clears the sticky header */
+#main-content {
+  scroll-margin-top: 5rem;
+}
+
 /* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,

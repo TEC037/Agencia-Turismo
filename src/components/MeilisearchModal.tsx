@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, Zap, X, MapPin, Tag, Clock } from 'lucide-react';
 import { PLANS_DATA, ROUTE_LOCATIONS } from '../data/companyData';
 import { PlanItem, RouteLocation, MeilisearchStats } from '../types';
-import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
+import { useEscapeKey, useModalFocus, useBodyScrollLock } from '../hooks/useModalHooks';
 import { searchPlansAndRoutes } from '../utils/search';
 
 interface MeilisearchModalProps {
@@ -36,6 +36,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
   }, [searchResults, isOpen]);
 
   useEscapeKey(isOpen, onClose);
+  useBodyScrollLock(isOpen);
   useModalFocus(isOpen, dialogRef);
 
   if (!isOpen) return null;
