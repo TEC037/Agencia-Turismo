@@ -374,12 +374,14 @@ export default function App() {
           >
             <button 
               onClick={() => { setActiveTab('inicio'); setMobileMenuOpen(false); }}
+              aria-current={activeTab === 'inicio' ? 'page' : undefined}
               className="block w-full text-left py-1"
             >
               Inicio
             </button>
             <button 
               onClick={() => { setActiveTab('planes'); setMobileMenuOpen(false); }}
+              aria-current={activeTab === 'planes' ? 'page' : undefined}
               className="block w-full text-left py-1"
             >
               Planes
@@ -388,12 +390,14 @@ export default function App() {
               onClick={() => { setActiveTab('rutas'); setMobileMenuOpen(false); }}
               onMouseEnter={prefetchMap}
               onFocus={prefetchMap}
+              aria-current={activeTab === 'rutas' ? 'page' : undefined}
               className="block w-full text-left py-1"
             >
               Rutas
             </button>
             <button 
               onClick={() => { setActiveTab('contacto'); setMobileMenuOpen(false); }}
+              aria-current={activeTab === 'contacto' ? 'page' : undefined}
               className="block w-full text-left py-1"
             >
               Contacto

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Database, CheckCircle2, X, Send, Calendar, Users, MapPin, Phone, Mail, User } from 'lucide-react';
+import { Database, CheckCircle2, X, Send, Calendar, Users, MapPin, Phone, Mail, User, MessageCircle } from 'lucide-react';
 import { PlanItem, BookingRequest, PocketBaseCollectionStatus } from '../types';
 import { COMPANY_INFO } from '../data/companyData';
 import { useEscapeKey, useModalFocus, useBodyScrollLock } from '../hooks/useModalHooks';
@@ -151,7 +151,21 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
               📞 Un asesor de Boyacá in The World se comunicará directamente a tu teléfono <strong>{confirmedBooking.customerPhone}</strong> o correo <strong>{confirmedBooking.customerEmail}</strong> para confirmar disponibilidad y tarifario final.
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <a
+                href={(() => {
+                  const digits = COMPANY_INFO.phone.replace(/[^\d]/g, '');
+                  const text = encodeURIComponent(
+                    `Hola ${COMPANY_INFO.contactPerson}, soy ${confirmedBooking.customerName}. Acabo de solicitar la reserva del plan "${confirmedBooking.planTitle}" (${confirmedBooking.id}) para ${confirmedBooking.travelersCount} personas el ${confirmedBooking.tentativeDate}. ¿Podrían confirmarme disponibilidad?`
+                  );
+                  return `https://wa.me/${digits}?text=${text}`;
+                })()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[#25D366] text-white px-6 py-2.5 rounded-full font-bold text-sm hover:opacity-90 transition-opacity shadow-md"
+              >
+                <MessageCircle className="w-4 h-4" /> Confirmar por WhatsApp
+              </a>
               <button
                 onClick={handleResetAndClose}
                 className="bg-[#174B3F] text-white px-6 py-2.5 rounded-full font-bold text-sm hover:bg-[#006951] transition-colors shadow-md"
