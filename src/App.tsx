@@ -626,9 +626,9 @@ export default function App() {
               <span className="bg-[#E5B84B]/30 text-[#174B3F] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider font-mono">
                 Catálogo de Experiencias
               </span>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
                 Planes Turísticos Regionales
-              </h2>
+              </h1>
               <p className="text-[#3e4944] text-base">
                 Filtra por categoría temática o utiliza la búsqueda rápida de Meilisearch.
               </p>
@@ -715,9 +715,9 @@ export default function App() {
               <span className="bg-[#4FA7B6]/30 text-[#174B3F] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider font-mono">
                 Geografía & Patrimonio
               </span>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
                 Rutas y Municipios Emblemáticos de Boyacá
-              </h2>
+              </h1>
               <p className="text-[#3e4944] text-base">
                 Mapa georreferenciado con coordenadas OpenStreetMap y ficha informativa de cada destino.
               </p>
@@ -760,9 +760,9 @@ export default function App() {
               <span className="bg-[#E5B84B]/30 text-[#174B3F] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider font-mono">
                 Atención Personalizada
               </span>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
                 Contacto & Asesoría Turística
-              </h2>
+              </h1>
               <p className="text-[#3e4944] text-base">
                 Escríbenos directamente o contacta a nuestra asesora oficial de Boyacá in The World.
               </p>

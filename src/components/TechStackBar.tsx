@@ -35,7 +35,7 @@ export const TechStackBar: React.FC<TechStackBarProps> = ({
           title="Ver Colecciones de PocketBase"
         >
           <Database className="w-3.5 h-3.5 text-emerald-400" />
-          <span>PocketBase: <strong className="text-white">{pocketbaseStatus.planesCount} planes</strong> / {pocketbaseStatus.reservasCount} reservas</span>
+          <span aria-live="polite">PocketBase: <strong className="text-white">{pocketbaseStatus.planesCount} planes</strong> / {pocketbaseStatus.reservasCount} reservas</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         </button>
 
