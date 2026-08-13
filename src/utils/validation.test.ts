@@ -33,6 +33,15 @@ describe('validation', () => {
       expect(PHONE_REGEX.test('+5730000')).toBe(true);
       expect(PHONE_REGEX.test('3001234')).toBe(true);
     });
+
+    it('recorta espacios al validar (coincide con pattern del input)', () => {
+      expect(isValidPhone('  +57 300 123 4567  ')).toBe(true);
+      expect(isValidPhone('  3001234  ')).toBe(true);
+    });
+
+    it('rechaza teléfonos con más de 21 caracteres', () => {
+      expect(isValidPhone('+57' + '3'.repeat(25))).toBe(false);
+    });
   });
 
   describe('isValidEmail', () => {
@@ -49,6 +58,11 @@ describe('validation', () => {
         expect(isValidEmail(email)).toBe(false);
       }
     );
+
+    it('recorta espacios alrededor del correo', () => {
+      expect(isValidEmail('  maria@ejemplo.com  ')).toBe(true);
+      expect(isValidEmail('  maria@ejemplo  ')).toBe(false);
+    });
   });
 
   describe('generateBookingId', () => {

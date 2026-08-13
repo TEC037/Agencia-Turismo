@@ -18,6 +18,7 @@ import {
 
 import { COMPANY_INFO, IMAGES, PLANS_DATA, ROUTE_LOCATIONS, DIFFERENTIATORS } from './data/companyData';
 import { PlanItem, BookingRequest, PocketBaseCollectionStatus, MeilisearchStats, UmamiEvent } from './types';
+import { PHONE_REGEX } from './utils/validation';
 
 import { TechStackBar } from './components/TechStackBar';
 import { useEscapeKey, useBodyScrollLock } from './hooks/useModalHooks';
@@ -864,7 +865,7 @@ export default function App() {
                       required
                       autoComplete="tel"
                       inputMode="tel"
-                      pattern="^\+?[0-9][0-9 ()\-]{6,20}$"
+                      pattern={PHONE_REGEX.source}
                       title="Ej. +57 300 000 0000"
                       value={contactForm.phone}
                       onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}

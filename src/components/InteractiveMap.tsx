@@ -159,7 +159,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({
         </div>
       </div>
 
-      <div className="relative w-full h-[450px] rounded-xl overflow-hidden border border-[#174B3F]/20 shadow-inner">
+      <div role="img" aria-label="Mapa interactivo de Boyacá con las ubicaciones turísticas destacadas: cultura, esmeraldas, naturaleza, gastronomía y aventura." className="relative w-full h-[450px] rounded-xl overflow-hidden border border-[#174B3F]/20 shadow-inner">
         <div ref={mapContainerRef} className="w-full h-full z-10" />
 
         {/* Legend Overlay */}

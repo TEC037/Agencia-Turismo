@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { searchPlansAndRoutes } from './search';
 import { PlanItem, RouteLocation } from '../types';
+import { PLANS_DATA, ROUTE_LOCATIONS } from '../data/companyData';
 
 const plan: PlanItem = {
   id: 'p1',
@@ -78,5 +79,17 @@ describe('searchPlansAndRoutes', () => {
     const result = searchPlansAndRoutes('', 'Todos', [plan], [route], () => 42);
     expect(result.timeMs).toBeGreaterThan(0);
     expect(result.stats.processingTimeMs).toBeGreaterThan(0);
+  });
+
+  it('integración: busca en el dataset real de Boyacá', () => {
+    const result = searchPlansAndRoutes('esmeralda', 'Todos', PLANS_DATA, ROUTE_LOCATIONS);
+    expect(result.plans.length).toBeGreaterThan(0);
+    expect(result.routes.length).toBeGreaterThan(0);
+    expect(result.stats.hitsCount).toBe(result.plans.length + result.routes.length);
+  });
+
+  it('integración: busca por municipio real sin acentos', () => {
+    const result = searchPlansAndRoutes('raquira', 'Todos', PLANS_DATA, ROUTE_LOCATIONS);
+    expect(result.plans.length + result.routes.length).toBeGreaterThan(0);
   });
 });

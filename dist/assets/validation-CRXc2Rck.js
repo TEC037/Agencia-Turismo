@@ -1,1 +1,0 @@
-const n=/^\+?[0-9][0-9 ()\-]{6,20}$/;function r(e){return n.test(e.trim())}function t(){return"PB-REC-"+Math.floor(1e5+Math.random()*9e5)}function o(e){return e.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}export{n as P,t as g,r as i,o as n};
