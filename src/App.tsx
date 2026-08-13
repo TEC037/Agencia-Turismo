@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion, MotionConfig } from 'motion/react';
 import { 
   Sparkles, 
@@ -61,6 +61,15 @@ export default function App() {
   // Contact Form State
   const [contactForm, setContactForm] = useState({ name: '', email: '', phone: '', message: '' });
   const [contactSent, setContactSent] = useState(false);
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const contactTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clear pending contact timer on unmount
+  useEffect(() => {
+    return () => {
+      if (contactTimerRef.current) clearTimeout(contactTimerRef.current);
+    };
+  }, []);
 
   // Modals & Panels State
   const [isMeilisearchOpen, setIsMeilisearchOpen] = useState(false);
@@ -183,6 +192,11 @@ export default function App() {
     document.title = titles[activeTab] ?? titles.inicio;
   }, [activeTab]);
 
+  // Reset the contact success message when leaving the contact tab
+  useEffect(() => {
+    if (activeTab !== 'contacto') setContactSent(false);
+  }, [activeTab]);
+
   // Press "/" to open the Meilisearch finder (skips form fields)
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -203,9 +217,15 @@ export default function App() {
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setContactSent(true);
-    recordUmamiEvent('contact_submit', '/contacto');
-    setContactForm({ name: '', email: '', phone: '', message: '' });
+    if (contactSubmitting) return;
+    setContactSubmitting(true);
+
+    contactTimerRef.current = setTimeout(() => {
+      setContactSent(true);
+      recordUmamiEvent('contact_submit', '/contacto');
+      setContactForm({ name: '', email: '', phone: '', message: '' });
+      setContactSubmitting(false);
+    }, 600);
   };
 
   const openPlanDetail = (plan: PlanItem) => {
@@ -864,8 +884,8 @@ export default function App() {
                       className="w-full border border-[#174B3F]/20 rounded-lg p-2.5 text-sm"
                     ></textarea>
                   </div>
-                  <button type="submit" className="w-full bg-[#006951] text-white py-3 rounded-full font-bold text-sm hover:bg-[#174B3F] transition-colors shadow">
-                    Enviar Mensaje
+                  <button type="submit" disabled={contactSubmitting} className="w-full bg-[#006951] text-white py-3 rounded-full font-bold text-sm hover:bg-[#174B3F] transition-colors shadow disabled:opacity-60 disabled:cursor-not-allowed">
+                    {contactSubmitting ? 'Enviando…' : 'Enviar Mensaje'}
                   </button>
                 </form>
               </div>

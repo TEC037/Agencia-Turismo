@@ -40,6 +40,11 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
     };
   }, []);
 
+  // Clear stale confirmation screen whenever the modal is closed (backdrop, Escape, X)
+  useEffect(() => {
+    if (!isOpen) setConfirmedBooking(null);
+  }, [isOpen]);
+
   useEscapeKey(isOpen, onClose);
   useBodyScrollLock(isOpen);
   useModalFocus(isOpen, dialogRef);
