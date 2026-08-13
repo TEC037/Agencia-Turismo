@@ -29,6 +29,9 @@ const TechDrawer = lazy(() => import('./components/TechDrawer'));
 
 const InteractiveMap = lazy(() => import('./components/InteractiveMap'));
 
+const prefetchMeilisearch = () => import('./components/MeilisearchModal');
+const prefetchMap = () => import('./components/InteractiveMap');
+
 function ModalFallback() {
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center">
@@ -217,6 +220,7 @@ export default function App() {
         meilisearchStats={meilisearchStats}
         recentAnalytics={umamiEvents}
         onOpenTechDrawer={() => setIsTechDrawerOpen(true)}
+        techDrawerOpen={isTechDrawerOpen}
       />
 
       {/* 2. Sticky Header / TopNavBar */}
@@ -258,6 +262,8 @@ export default function App() {
             </button>
             <button
               onClick={() => { setActiveTab('rutas'); recordUmamiEvent('nav_tab', '/rutas'); }}
+              onMouseEnter={prefetchMap}
+              onFocus={prefetchMap}
               aria-current={activeTab === 'rutas' ? 'page' : undefined}
               className={`pb-0.5 transition-all font-semibold ${
                 activeTab === 'rutas' 
@@ -284,6 +290,8 @@ export default function App() {
           <div className="hidden md:flex items-center gap-3">
             <button
               onClick={() => { setIsMeilisearchOpen(true); recordUmamiEvent('open_search', '/search'); }}
+              onMouseEnter={prefetchMeilisearch}
+              onFocus={prefetchMeilisearch}
               className="p-2 rounded-full border border-[#174B3F]/20 text-[#174B3F] hover:bg-[#174B3F] hover:text-white transition-all cursor-pointer"
               title="Buscador Meilisearch"
               aria-label="Abrir buscador Meilisearch"
@@ -303,6 +311,8 @@ export default function App() {
           <div className="flex items-center gap-2 md:hidden">
             <button
               onClick={() => setIsMeilisearchOpen(true)}
+              onMouseEnter={prefetchMeilisearch}
+              onFocus={prefetchMeilisearch}
               className="p-2 rounded-lg text-[#174B3F]"
               aria-label="Abrir buscador Meilisearch"
             >
@@ -313,6 +323,7 @@ export default function App() {
               className="p-2 rounded-lg text-[#174B3F]"
               aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -323,6 +334,7 @@ export default function App() {
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <motion.div 
+            id="mobile-menu"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -342,6 +354,8 @@ export default function App() {
             </button>
             <button 
               onClick={() => { setActiveTab('rutas'); setMobileMenuOpen(false); }}
+              onMouseEnter={prefetchMap}
+              onFocus={prefetchMap}
               className="block w-full text-left py-1"
             >
               Rutas
@@ -418,6 +432,8 @@ export default function App() {
 
                   <button
                     onClick={() => { setIsMeilisearchOpen(true); }}
+                    onMouseEnter={prefetchMeilisearch}
+                    onFocus={prefetchMeilisearch}
                     className="inline-flex items-center justify-center bg-white/10 backdrop-blur-md text-white border border-white/30 px-6 py-4 rounded-full font-semibold text-sm hover:bg-white/20 transition-all cursor-pointer gap-2"
                   >
                     <Search className="w-4 h-4 text-[#E5B84B]" /> Buscar en Meilisearch

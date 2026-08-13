@@ -7,6 +7,7 @@ interface TechStackBarProps {
   meilisearchStats: MeilisearchStats;
   recentAnalytics: UmamiEvent[];
   onOpenTechDrawer: () => void;
+  techDrawerOpen?: boolean;
 }
 
 export const TechStackBar: React.FC<TechStackBarProps> = ({
@@ -14,6 +15,7 @@ export const TechStackBar: React.FC<TechStackBarProps> = ({
   meilisearchStats,
   recentAnalytics,
   onOpenTechDrawer,
+  techDrawerOpen = false,
 }) => {
   return (
     <div className="bg-[#174B3F] text-[#F5F0E5] py-2 px-4 text-xs font-mono border-b border-[#E5B84B]/30 flex flex-wrap items-center justify-between gap-3 shadow-inner">
@@ -27,6 +29,8 @@ export const TechStackBar: React.FC<TechStackBarProps> = ({
 
         <button 
           onClick={onOpenTechDrawer}
+          aria-haspopup="dialog"
+          aria-expanded={techDrawerOpen}
           className="flex items-center gap-1.5 hover:text-[#E5B84B] transition-colors cursor-pointer"
           title="Ver Colecciones de PocketBase"
         >
