@@ -43,14 +43,14 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Buscador Meilisearch" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center p-4 pt-16 overflow-y-auto">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="meilisearch-finder-title" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center p-4 pt-16 overflow-y-auto">
       <div className="bg-[#F5F0E5] border border-[#174B3F]/20 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden font-sans animate-in fade-in zoom-in-95 duration-200">
         
         {/* Meilisearch Top Header */}
         <div className="bg-[#174B3F] text-[#F5F0E5] p-4 flex items-center justify-between border-b border-[#E5B84B]/20">
           <div className="flex items-center gap-2">
             <Zap className="w-5 h-5 text-[#E5B84B] animate-pulse" />
-            <span className="font-serif text-lg font-bold">Meilisearch Instant Finder</span>
+            <span id="meilisearch-finder-title" className="font-serif text-lg font-bold">Meilisearch Instant Finder</span>
             <span className="bg-[#E5B84B] text-[#174B3F] text-[10px] font-bold px-2 py-0.5 rounded uppercase">
               Motor Ultrarrápido
             </span>
@@ -70,7 +70,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#174B3F]" />
             <input 
               ref={searchInputRef}
-              type="text"
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Busca por 'esmeraldas', 'tejidos', 'páramo', 'Tunja', 'Ráquira', 'almojábana'..."
