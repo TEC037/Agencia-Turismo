@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Libre Franklin', sans-serif;
+    background-color: #F5F0E5;
+    color: #181d1a;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-serif-brand {
+    font-family: 'Source Serif 4', Georgia, serif;
+  }
+}
+
+.editorial-border {
+  border: 1px solid rgba(23, 75, 63, 0.12);
+}
+
+.pattern-bg {
+  background-image: radial-gradient(rgba(23, 75, 63, 0.08) 2px, transparent 2px);
+  background-size: 24px 24px;
+}
+
+/* Leaflet Map Customization */
+.leaflet-container {
+  font-family: 'Libre Franklin', sans-serif;
+  border-radius: 0.75rem;
+  z-index: 10;
+}
+
+.leaflet-popup-content-wrapper {
+  background-color: #F5F0E5;
+  color: #174B3F;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 25px -5px rgba(23, 75, 63, 0.2);
+  border: 1px solid rgba(23, 75, 63, 0.2);
+}
+
+.leaflet-popup-tip {
+  background-color: #F5F0E5;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F0E5;
+}
+::-webkit-scrollbar-thumb {
+  background: #174B3F;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #006951;
+}
+
