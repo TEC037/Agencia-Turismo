@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Database, CheckCircle2, X, Send, Calendar, Users, MapPin, Phone, Mail, User } from 'lucide-react';
+import { Database, CheckCircle2, X, Send, Calendar, Users, MapPin, Phone, Mail, User, MessageCircle } from 'lucide-react';
 import { PlanItem, BookingRequest, PocketBaseCollectionStatus } from '../types';
 import { COMPANY_INFO } from '../data/companyData';
-import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
+import { useEscapeKey, useModalFocus, useBodyScrollLock } from '../hooks/useModalHooks';
+import { generateBookingId, isValidPhone, PHONE_REGEX } from '../utils/validation';
 
 interface PocketBaseBookingModalProps {
   plan: PlanItem | null;
@@ -39,18 +40,25 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
     };
   }, []);
 
+  // Clear stale confirmation screen whenever the modal is closed (backdrop, Escape, X)
+  useEffect(() => {
+    if (!isOpen) setConfirmedBooking(null);
+  }, [isOpen]);
+
   useEscapeKey(isOpen, onClose);
+  useBodyScrollLock(isOpen);
   useModalFocus(isOpen, dialogRef);
 
   if (!isOpen || !plan) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidPhone(formData.phone)) return;
     setSubmitting(true);
 
     submitTimerRef.current = setTimeout(() => {
       const newBooking: BookingRequest = {
-        id: 'PB-REC-' + Math.floor(100000 + Math.random() * 900000),
+        id: generateBookingId(),
         planId: plan.id,
         planTitle: plan.title,
         customerName: formData.name,
@@ -76,7 +84,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
   };
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Reserva mediante PocketBase" className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Reserva mediante PocketBase" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-[#F5F0E5] border border-[#174B3F]/20 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden font-sans my-8">
         
         {/* Header */}
@@ -99,7 +107,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
 
         {confirmedBooking ? (
           /* Confirmation View */
-          <div className="p-6 text-center space-y-4">
+          <div role="status" aria-live="polite" className="p-6 text-center space-y-4">
             <div className="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto shadow-inner">
               <CheckCircle2 className="w-10 h-10" />
             </div>
@@ -143,7 +151,21 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
               📞 Un asesor de Boyacá in The World se comunicará directamente a tu teléfono <strong>{confirmedBooking.customerPhone}</strong> o correo <strong>{confirmedBooking.customerEmail}</strong> para confirmar disponibilidad y tarifario final.
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <a
+                href={(() => {
+                  const digits = COMPANY_INFO.phone.replace(/[^\d]/g, '');
+                  const text = encodeURIComponent(
+                    `Hola ${COMPANY_INFO.contactPerson}, soy ${confirmedBooking.customerName}. Acabo de solicitar la reserva del plan "${confirmedBooking.planTitle}" (${confirmedBooking.id}) para ${confirmedBooking.travelersCount} personas el ${confirmedBooking.tentativeDate}. ¿Podrían confirmarme disponibilidad?`
+                  );
+                  return `https://wa.me/${digits}?text=${text}`;
+                })()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[#25D366] text-white px-6 py-2.5 rounded-full font-bold text-sm hover:opacity-90 transition-opacity shadow-md"
+              >
+                <MessageCircle className="w-4 h-4" /> Confirmar por WhatsApp
+              </a>
               <button
                 onClick={handleResetAndClose}
                 className="bg-[#174B3F] text-white px-6 py-2.5 rounded-full font-bold text-sm hover:bg-[#006951] transition-colors shadow-md"
@@ -158,7 +180,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
             
             {/* Selected Plan Banner */}
             <div className="bg-white p-3.5 rounded-xl border border-[#174B3F]/20 flex items-center gap-3 shadow-sm">
-              <img src={plan.image} alt={plan.title} className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+              <img src={plan.image} alt={plan.title} loading="lazy" decoding="async" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
               <div>
                 <span className="bg-[#E5B84B] text-[#181d1a] text-[10px] font-bold px-2 py-0.5 rounded">
                   {plan.category}
@@ -217,7 +239,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
                       type="tel"
                       required
                       inputMode="tel"
-                      pattern="^\+?[0-9][0-9 ()\-]{6,20}$"
+                      pattern={PHONE_REGEX.source}
                       title="Ej. +57 300 123 4567"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}

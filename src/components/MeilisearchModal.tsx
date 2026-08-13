@@ -2,7 +2,8 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, Zap, X, MapPin, Tag, Clock } from 'lucide-react';
 import { PLANS_DATA, ROUTE_LOCATIONS } from '../data/companyData';
 import { PlanItem, RouteLocation, MeilisearchStats } from '../types';
-import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
+import { useEscapeKey, useModalFocus, useBodyScrollLock } from '../hooks/useModalHooks';
+import { searchPlansAndRoutes } from '../utils/search';
 
 interface MeilisearchModalProps {
   isOpen: boolean;
@@ -22,64 +23,13 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
   const dialogRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Simulated Meilisearch fast indexing & fuzzy matching
-  const searchResults = useMemo(() => {
-    const startTime = performance.now();
-
-    const normalizedQuery = query.toLowerCase().trim();
-
-    // Filter plans
-    const matchedPlans = PLANS_DATA.filter((plan) => {
-      const matchCategory = selectedCategory === 'Todos' || plan.category === selectedCategory;
-      if (!matchCategory) return false;
-      if (!normalizedQuery) return true;
-
-      return (
-        plan.title.toLowerCase().includes(normalizedQuery) ||
-        plan.subtitle.toLowerCase().includes(normalizedQuery) ||
-        plan.shortDescription.toLowerCase().includes(normalizedQuery) ||
-        plan.locationName.toLowerCase().includes(normalizedQuery) ||
-        plan.category.toLowerCase().includes(normalizedQuery) ||
-        plan.itinerary.some(i => i.title.toLowerCase().includes(normalizedQuery) || i.activities.some(a => a.toLowerCase().includes(normalizedQuery)))
-      );
-    });
-
-    // Filter routes
-    const matchedRoutes = ROUTE_LOCATIONS.filter((route) => {
-      const matchCategory = selectedCategory === 'Todos' || route.category === selectedCategory;
-      if (!matchCategory) return false;
-      if (!normalizedQuery) return true;
-
-      return (
-        route.name.toLowerCase().includes(normalizedQuery) ||
-        route.municipality.toLowerCase().includes(normalizedQuery) ||
-        route.description.toLowerCase().includes(normalizedQuery) ||
-        route.keyAttractions.some(a => a.toLowerCase().includes(normalizedQuery))
-      );
-    });
-
-    const endTime = performance.now();
-    const processingTimeMs = Math.round((endTime - startTime + Math.random() * 2) * 100) / 100;
-
-    return {
-      plans: matchedPlans,
-      routes: matchedRoutes,
-      timeMs: processingTimeMs,
-      stats: {
-        query: normalizedQuery || '*',
-        processingTimeMs,
-        hitsCount: matchedPlans.length + matchedRoutes.length,
-        facetDistribution: {
-          Cultura: matchedPlans.filter(p => p.category === 'Cultura').length,
-          Esmeraldas: matchedPlans.filter(p => p.category === 'Esmeraldas').length,
-          Naturaleza: matchedPlans.filter(p => p.category === 'Naturaleza').length,
-          Gastronomía: matchedPlans.filter(p => p.category === 'Gastronomía').length,
-          Aventura: matchedPlans.filter(p => p.category === 'Aventura').length,
-        }
-      }
-    };
-  }, [query, selectedCategory]);
+  const searchResults = useMemo(
+    () => searchPlansAndRoutes(query, selectedCategory, PLANS_DATA, ROUTE_LOCATIONS),
+    [query, selectedCategory]
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -87,19 +37,20 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
   }, [searchResults, isOpen]);
 
   useEscapeKey(isOpen, onClose);
-  useModalFocus(isOpen, dialogRef);
+  useBodyScrollLock(isOpen);
+  useModalFocus(isOpen, dialogRef, searchInputRef);
 
   if (!isOpen) return null;
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Buscador Meilisearch" className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center p-4 pt-16 overflow-y-auto">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="meilisearch-finder-title" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center p-4 pt-16 overflow-y-auto">
       <div className="bg-[#F5F0E5] border border-[#174B3F]/20 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden font-sans animate-in fade-in zoom-in-95 duration-200">
         
         {/* Meilisearch Top Header */}
         <div className="bg-[#174B3F] text-[#F5F0E5] p-4 flex items-center justify-between border-b border-[#E5B84B]/20">
           <div className="flex items-center gap-2">
             <Zap className="w-5 h-5 text-[#E5B84B] animate-pulse" />
-            <span className="font-serif text-lg font-bold">Meilisearch Instant Finder</span>
+            <span id="meilisearch-finder-title" className="font-serif text-lg font-bold">Meilisearch Instant Finder</span>
             <span className="bg-[#E5B84B] text-[#174B3F] text-[10px] font-bold px-2 py-0.5 rounded uppercase">
               Motor Ultrarrápido
             </span>
@@ -118,7 +69,8 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#174B3F]" />
             <input 
-              type="text"
+              ref={searchInputRef}
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Busca por 'esmeraldas', 'tejidos', 'páramo', 'Tunja', 'Ráquira', 'almojábana'..."
@@ -182,7 +134,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
                     onClick={() => { onSelectPlan(plan); onClose(); }}
                     className="bg-white p-3 rounded-xl border border-[#174B3F]/15 hover:border-[#174B3F] hover:shadow-md transition-all cursor-pointer group flex gap-3"
                   >
-                    <img src={plan.image} alt={plan.title} className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
+                    <img src={plan.image} alt={plan.title} loading="lazy" decoding="async" className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
                     <div className="flex-grow min-w-0">
                       <span className="bg-[#E5B84B]/30 text-[#174B3F] font-bold text-[10px] px-1.5 py-0.5 rounded">
                         {plan.category}
@@ -212,7 +164,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
                     onClick={() => { onSelectRoute(route); onClose(); }}
                     className="bg-white p-3 rounded-xl border border-[#174B3F]/15 hover:border-[#174B3F] hover:shadow-md transition-all cursor-pointer group flex gap-3"
                   >
-                    <img src={route.image} alt={route.name} className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
+                    <img src={route.image} alt={route.name} loading="lazy" decoding="async" className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
                     <div className="flex-grow min-w-0">
                       <span className="bg-[#4FA7B6]/20 text-[#174B3F] font-bold text-[10px] px-1.5 py-0.5 rounded">
                         {route.municipality}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion, MotionConfig } from 'motion/react';
 import { 
   Sparkles, 
@@ -18,8 +18,10 @@ import {
 
 import { COMPANY_INFO, IMAGES, PLANS_DATA, ROUTE_LOCATIONS, DIFFERENTIATORS } from './data/companyData';
 import { PlanItem, BookingRequest, PocketBaseCollectionStatus, MeilisearchStats, UmamiEvent } from './types';
+import { PHONE_REGEX } from './utils/validation';
 
 import { TechStackBar } from './components/TechStackBar';
+import { useEscapeKey, useBodyScrollLock } from './hooks/useModalHooks';
 
 const MeilisearchModal = lazy(() => import('./components/MeilisearchModal'));
 const PocketBaseBookingModal = lazy(() => import('./components/PocketBaseBookingModal'));
@@ -27,6 +29,9 @@ const PlanDetailModal = lazy(() => import('./components/PlanDetailModal'));
 const TechDrawer = lazy(() => import('./components/TechDrawer'));
 
 const InteractiveMap = lazy(() => import('./components/InteractiveMap'));
+
+const prefetchMeilisearch = () => import('./components/MeilisearchModal');
+const prefetchMap = () => import('./components/InteractiveMap');
 
 function ModalFallback() {
   return (
@@ -51,9 +56,21 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'inicio' | 'planes' | 'rutas' | 'contacto'>('inicio');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  useEscapeKey(mobileMenuOpen, () => setMobileMenuOpen(false));
+  useBodyScrollLock(mobileMenuOpen);
+
   // Contact Form State
   const [contactForm, setContactForm] = useState({ name: '', email: '', phone: '', message: '' });
   const [contactSent, setContactSent] = useState(false);
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const contactTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clear pending contact timer on unmount
+  useEffect(() => {
+    return () => {
+      if (contactTimerRef.current) clearTimeout(contactTimerRef.current);
+    };
+  }, []);
 
   // Modals & Panels State
   const [isMeilisearchOpen, setIsMeilisearchOpen] = useState(false);
@@ -176,23 +193,45 @@ export default function App() {
     document.title = titles[activeTab] ?? titles.inicio;
   }, [activeTab]);
 
+  // Reset the contact success message when leaving the contact tab
+  useEffect(() => {
+    if (activeTab !== 'contacto') setContactSent(false);
+  }, [activeTab]);
+
+  // Press "/" to open the Meilisearch finder (skips form fields)
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target?.isContentEditable ?? false);
+      if (isTyping) return;
+      e.preventDefault();
+      setIsMeilisearchOpen(true);
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setContactSent(true);
-    recordUmamiEvent('contact_submit', '/contacto');
-    setContactForm({ name: '', email: '', phone: '', message: '' });
+    if (contactSubmitting) return;
+    setContactSubmitting(true);
+
+    contactTimerRef.current = setTimeout(() => {
+      setContactSent(true);
+      recordUmamiEvent('contact_submit', '/contacto');
+      setContactForm({ name: '', email: '', phone: '', message: '' });
+      setContactSubmitting(false);
+    }, 600);
   };
 
   const openPlanDetail = (plan: PlanItem) => {
     setSelectedPlanForDetail(plan);
     recordUmamiEvent('view_plan_detail', `/plans/${plan.id}`);
-  };
-
-  const handleCardKeyDown = (e: React.KeyboardEvent, plan: PlanItem) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      openPlanDetail(plan);
-    }
   };
 
   return (
@@ -213,6 +252,7 @@ export default function App() {
         meilisearchStats={meilisearchStats}
         recentAnalytics={umamiEvents}
         onOpenTechDrawer={() => setIsTechDrawerOpen(true)}
+        techDrawerOpen={isTechDrawerOpen}
       />
 
       {/* 2. Sticky Header / TopNavBar */}
@@ -254,6 +294,8 @@ export default function App() {
             </button>
             <button
               onClick={() => { setActiveTab('rutas'); recordUmamiEvent('nav_tab', '/rutas'); }}
+              onMouseEnter={prefetchMap}
+              onFocus={prefetchMap}
               aria-current={activeTab === 'rutas' ? 'page' : undefined}
               className={`pb-0.5 transition-all font-semibold ${
                 activeTab === 'rutas' 
@@ -280,6 +322,8 @@ export default function App() {
           <div className="hidden md:flex items-center gap-3">
             <button
               onClick={() => { setIsMeilisearchOpen(true); recordUmamiEvent('open_search', '/search'); }}
+              onMouseEnter={prefetchMeilisearch}
+              onFocus={prefetchMeilisearch}
               className="p-2 rounded-full border border-[#174B3F]/20 text-[#174B3F] hover:bg-[#174B3F] hover:text-white transition-all cursor-pointer"
               title="Buscador Meilisearch"
               aria-label="Abrir buscador Meilisearch"
@@ -299,6 +343,8 @@ export default function App() {
           <div className="flex items-center gap-2 md:hidden">
             <button
               onClick={() => setIsMeilisearchOpen(true)}
+              onMouseEnter={prefetchMeilisearch}
+              onFocus={prefetchMeilisearch}
               className="p-2 rounded-lg text-[#174B3F]"
               aria-label="Abrir buscador Meilisearch"
             >
@@ -309,6 +355,7 @@ export default function App() {
               className="p-2 rounded-lg text-[#174B3F]"
               aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -319,6 +366,7 @@ export default function App() {
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <motion.div 
+            id="mobile-menu"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -326,24 +374,30 @@ export default function App() {
           >
             <button 
               onClick={() => { setActiveTab('inicio'); setMobileMenuOpen(false); }}
+              aria-current={activeTab === 'inicio' ? 'page' : undefined}
               className="block w-full text-left py-1"
             >
               Inicio
             </button>
             <button 
               onClick={() => { setActiveTab('planes'); setMobileMenuOpen(false); }}
+              aria-current={activeTab === 'planes' ? 'page' : undefined}
               className="block w-full text-left py-1"
             >
               Planes
             </button>
             <button 
               onClick={() => { setActiveTab('rutas'); setMobileMenuOpen(false); }}
+              onMouseEnter={prefetchMap}
+              onFocus={prefetchMap}
+              aria-current={activeTab === 'rutas' ? 'page' : undefined}
               className="block w-full text-left py-1"
             >
               Rutas
             </button>
             <button 
               onClick={() => { setActiveTab('contacto'); setMobileMenuOpen(false); }}
+              aria-current={activeTab === 'contacto' ? 'page' : undefined}
               className="block w-full text-left py-1"
             >
               Contacto
@@ -414,6 +468,8 @@ export default function App() {
 
                   <button
                     onClick={() => { setIsMeilisearchOpen(true); }}
+                    onMouseEnter={prefetchMeilisearch}
+                    onFocus={prefetchMeilisearch}
                     className="inline-flex items-center justify-center bg-white/10 backdrop-blur-md text-white border border-white/30 px-6 py-4 rounded-full font-semibold text-sm hover:bg-white/20 transition-all cursor-pointer gap-2"
                   >
                     <Search className="w-4 h-4 text-[#E5B84B]" /> Buscar en Meilisearch
@@ -466,10 +522,6 @@ export default function App() {
                       key={plan.id}
                       whileHover={{ y: -6 }}
                       transition={{ duration: 0.3 }}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Ver detalles de ${plan.title}`}
-                      onKeyDown={(e) => handleCardKeyDown(e, plan)}
                       className="bg-[#F5F0E5] editorial-border rounded-xl overflow-hidden shadow-sm flex flex-col group cursor-pointer"
                       onClick={() => openPlanDetail(plan)}
                     >
@@ -500,10 +552,7 @@ export default function App() {
                           </span>
 
                           <button 
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedPlanForDetail(plan);
-                            }}
+                            onClick={() => openPlanDetail(plan)}
                             className="inline-flex items-center text-[#006951] font-semibold text-xs group-hover:text-[#174B3F] transition-colors gap-1.5"
                           >
                             Descubrir <ArrowRight className="w-4 h-4" />
@@ -577,9 +626,9 @@ export default function App() {
               <span className="bg-[#E5B84B]/30 text-[#174B3F] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider font-mono">
                 Catálogo de Experiencias
               </span>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
                 Planes Turísticos Regionales
-              </h2>
+              </h1>
               <p className="text-[#3e4944] text-base">
                 Filtra por categoría temática o utiliza la búsqueda rápida de Meilisearch.
               </p>
@@ -604,16 +653,12 @@ export default function App() {
             </div>
 
             {/* Plans Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 [&>*]:content-visibility-auto [&>*]:contain-intrinsic-size-500px">
               {PLANS_DATA
                 .filter(p => activeCategoryFilter === 'Todos' || p.category === activeCategoryFilter)
                 .map((plan) => (
                   <div 
                     key={plan.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Ver detalles de ${plan.title}`}
-                    onKeyDown={(e) => handleCardKeyDown(e, plan)}
                     className="bg-[#F5F0E5] editorial-border rounded-xl overflow-hidden shadow-sm flex flex-col group cursor-pointer"
                     onClick={() => openPlanDetail(plan)}
                   >
@@ -638,7 +683,13 @@ export default function App() {
                           {plan.priceEstimate}
                         </span>
                         
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => openPlanDetail(plan)}
+                            className="inline-flex items-center text-[#006951] font-semibold text-xs group-hover:text-[#174B3F] transition-colors gap-1"
+                          >
+                            Ver detalles <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -664,9 +715,9 @@ export default function App() {
               <span className="bg-[#4FA7B6]/30 text-[#174B3F] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider font-mono">
                 Geografía & Patrimonio
               </span>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
                 Rutas y Municipios Emblemáticos de Boyacá
-              </h2>
+              </h1>
               <p className="text-[#3e4944] text-base">
                 Mapa georreferenciado con coordenadas OpenStreetMap y ficha informativa de cada destino.
               </p>
@@ -676,7 +727,7 @@ export default function App() {
               <InteractiveMap selectedCategory={activeCategoryFilter} />
             </Suspense>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 [&>*]:content-visibility-auto [&>*]:contain-intrinsic-size-500px">
               {ROUTE_LOCATIONS.map((route) => (
                 <div key={route.id} className="bg-white p-5 rounded-xl editorial-border shadow-sm space-y-3">
                   <img src={route.image} alt={route.name} loading="lazy" decoding="async" className="w-full h-40 object-cover rounded-lg" />
@@ -709,9 +760,9 @@ export default function App() {
               <span className="bg-[#E5B84B]/30 text-[#174B3F] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider font-mono">
                 Atención Personalizada
               </span>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#174B3F]">
                 Contacto & Asesoría Turística
-              </h2>
+              </h1>
               <p className="text-[#3e4944] text-base">
                 Escríbenos directamente o contacta a nuestra asesora oficial de Boyacá in The World.
               </p>
@@ -748,7 +799,11 @@ export default function App() {
                       <div>
                         <span className="text-gray-300 text-[10px] block uppercase">Atención Oficial</span>
                         <strong className="text-white text-sm">{COMPANY_INFO.contactPerson}</strong>
-                        <span className="block text-gray-300">{COMPANY_INFO.email}</span>
+                        <span className="block text-gray-300">
+                          <a href={`mailto:${COMPANY_INFO.email}`} className="hover:underline">
+                            {COMPANY_INFO.email}
+                          </a>
+                        </span>
                       </div>
                     </div>
 
@@ -817,6 +872,9 @@ export default function App() {
                       type="tel"
                       required
                       autoComplete="tel"
+                      inputMode="tel"
+                      pattern={PHONE_REGEX.source}
+                      title="Ej. +57 300 000 0000"
                       value={contactForm.phone}
                       onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
                       placeholder="+57 300 000 0000"
@@ -835,8 +893,8 @@ export default function App() {
                       className="w-full border border-[#174B3F]/20 rounded-lg p-2.5 text-sm"
                     ></textarea>
                   </div>
-                  <button type="submit" className="w-full bg-[#006951] text-white py-3 rounded-full font-bold text-sm hover:bg-[#174B3F] transition-colors shadow">
-                    Enviar Mensaje
+                  <button type="submit" disabled={contactSubmitting} className="w-full bg-[#006951] text-white py-3 rounded-full font-bold text-sm hover:bg-[#174B3F] transition-colors shadow disabled:opacity-60 disabled:cursor-not-allowed">
+                    {contactSubmitting ? 'Enviando…' : 'Enviar Mensaje'}
                   </button>
                 </form>
               </div>

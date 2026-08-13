@@ -95,7 +95,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({
       popupContent.className = 'p-2 max-w-xs font-sans';
       popupContent.innerHTML = `
         <div class="rounded-t overflow-hidden mb-2 -mx-2 -mt-2">
-          <img src="${loc.image}" alt="${loc.name}" class="w-full h-28 object-cover" />
+          <img src="${loc.image}" alt="${loc.name}" loading="lazy" decoding="async" class="w-full h-28 object-cover" />
         </div>
         <span class="inline-block bg-[#174B3F] text-white text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider mb-1">
           ${loc.category} • ${loc.municipality}
@@ -120,7 +120,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({
       popupContent.className = 'p-2 max-w-xs font-sans';
       popupContent.innerHTML = `
         <div class="rounded-t overflow-hidden mb-2 -mx-2 -mt-2 relative">
-          <img src="${plan.image}" alt="${plan.title}" class="w-full h-28 object-cover" />
+          <img src="${plan.image}" alt="${plan.title}" loading="lazy" decoding="async" class="w-full h-28 object-cover" />
           <span class="absolute top-2 left-2 bg-[#E5B84B] text-[#181d1a] font-bold text-[10px] px-2 py-0.5 rounded-full">
             Plan Destacado
           </span>
@@ -159,7 +159,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({
         </div>
       </div>
 
-      <div className="relative w-full h-[450px] rounded-xl overflow-hidden border border-[#174B3F]/20 shadow-inner">
+      <div role="img" aria-label="Mapa interactivo de Boyacá con las ubicaciones turísticas destacadas: cultura, esmeraldas, naturaleza, gastronomía y aventura." className="relative w-full h-[450px] rounded-xl overflow-hidden border border-[#174B3F]/20 shadow-inner">
         <div ref={mapContainerRef} className="w-full h-full z-10" />
 
         {/* Legend Overlay */}

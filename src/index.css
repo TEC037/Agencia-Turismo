@@ -10,6 +10,12 @@
   h1, h2, h3, h4, h5, h6, .font-serif-brand {
     font-family: 'Source Serif 4', Georgia, serif;
   }
+
+  /* Visible keyboard focus indicator (does not affect mouse/pointer focus) */
+  :focus-visible {
+    outline: 2px solid #E5B84B;
+    outline-offset: 2px;
+  }
 }
 
 .editorial-border {
@@ -54,6 +60,11 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #006951;
+}
+
+/* Skip-link target clears the sticky header */
+#main-content {
+  scroll-margin-top: 5rem;
 }
 
 /* Respect reduced-motion preferences */

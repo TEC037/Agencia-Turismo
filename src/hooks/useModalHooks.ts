@@ -17,14 +17,28 @@ export function useEscapeKey(active: boolean, onEscape: () => void) {
   }, [active]);
 }
 
-export function useModalFocus(active: boolean, containerRef: RefObject<HTMLElement | null>) {
+export function useBodyScrollLock(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [active]);
+}
+
+export function useModalFocus(active: boolean, containerRef: RefObject<HTMLElement | null>, initialFocusRef?: RefObject<HTMLElement | null>) {
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!active) return;
     previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
     const container = containerRef.current;
-    if (container && !container.contains(document.activeElement)) {
+    const initialFocus = initialFocusRef?.current;
+    if (initialFocus && container?.contains(initialFocus)) {
+      initialFocus.focus();
+    } else if (container && !container.contains(document.activeElement)) {
       container.focus();
     }
 

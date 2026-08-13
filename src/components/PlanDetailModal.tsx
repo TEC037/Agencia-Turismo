@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { PlanItem } from '../types';
 import { X, MapPin, CheckCircle2, Star, Clock, Tag, ArrowRight } from 'lucide-react';
-import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
+import { useEscapeKey, useModalFocus, useBodyScrollLock } from '../hooks/useModalHooks';
 
 interface PlanDetailModalProps {
   plan: PlanItem | null;
@@ -19,17 +19,18 @@ export const PlanDetailModal: React.FC<PlanDetailModalProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEscapeKey(isOpen, onClose);
+  useBodyScrollLock(isOpen);
   useModalFocus(isOpen, dialogRef);
 
   if (!isOpen || !plan) return null;
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={plan.title} className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="plan-detail-title" aria-describedby="plan-detail-subtitle" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-[#F5F0E5] border border-[#174B3F]/20 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden font-sans my-8 max-h-[90vh] flex flex-col">
         
         {/* Header Image Hero */}
         <div className="relative h-64 sm:h-80 flex-shrink-0">
-          <img src={plan.image} alt={plan.title} className="w-full h-full object-cover" />
+          <img src={plan.image} alt={plan.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#174B3F] via-[#174B3F]/30 to-transparent"></div>
           
           <button 
@@ -44,10 +45,10 @@ export const PlanDetailModal: React.FC<PlanDetailModalProps> = ({
             <span className="bg-[#E5B84B] text-[#181d1a] font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wider">
               {plan.category}
             </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold mt-2 text-white drop-shadow-md">
+            <h2 id="plan-detail-title" className="font-serif text-2xl sm:text-3xl font-bold mt-2 text-white drop-shadow-md">
               {plan.title}
             </h2>
-            <p className="text-sm text-white/90 font-light mt-1 max-w-xl">
+            <p id="plan-detail-subtitle" className="text-sm text-white/90 font-light mt-1 max-w-xl">
               {plan.subtitle}
             </p>
           </div>
