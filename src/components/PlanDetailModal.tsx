@@ -30,7 +30,7 @@ export const PlanDetailModal: React.FC<PlanDetailModalProps> = ({
         
         {/* Header Image Hero */}
         <div className="relative h-64 sm:h-80 flex-shrink-0">
-          <img src={plan.image} alt={plan.title} className="w-full h-full object-cover" />
+          <img src={plan.image} alt={plan.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#174B3F] via-[#174B3F]/30 to-transparent"></div>
           
           <button 

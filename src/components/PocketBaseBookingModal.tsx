@@ -180,7 +180,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
             
             {/* Selected Plan Banner */}
             <div className="bg-white p-3.5 rounded-xl border border-[#174B3F]/20 flex items-center gap-3 shadow-sm">
-              <img src={plan.image} alt={plan.title} className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+              <img src={plan.image} alt={plan.title} loading="lazy" decoding="async" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
               <div>
                 <span className="bg-[#E5B84B] text-[#181d1a] text-[10px] font-bold px-2 py-0.5 rounded">
                   {plan.category}

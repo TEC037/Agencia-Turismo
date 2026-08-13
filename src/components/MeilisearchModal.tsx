@@ -134,7 +134,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
                     onClick={() => { onSelectPlan(plan); onClose(); }}
                     className="bg-white p-3 rounded-xl border border-[#174B3F]/15 hover:border-[#174B3F] hover:shadow-md transition-all cursor-pointer group flex gap-3"
                   >
-                    <img src={plan.image} alt={plan.title} className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
+                    <img src={plan.image} alt={plan.title} loading="lazy" decoding="async" className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
                     <div className="flex-grow min-w-0">
                       <span className="bg-[#E5B84B]/30 text-[#174B3F] font-bold text-[10px] px-1.5 py-0.5 rounded">
                         {plan.category}
@@ -164,7 +164,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
                     onClick={() => { onSelectRoute(route); onClose(); }}
                     className="bg-white p-3 rounded-xl border border-[#174B3F]/15 hover:border-[#174B3F] hover:shadow-md transition-all cursor-pointer group flex gap-3"
                   >
-                    <img src={route.image} alt={route.name} className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
+                    <img src={route.image} alt={route.name} loading="lazy" decoding="async" className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
                     <div className="flex-grow min-w-0">
                       <span className="bg-[#4FA7B6]/20 text-[#174B3F] font-bold text-[10px] px-1.5 py-0.5 rounded">
                         {route.municipality}
