@@ -22,6 +22,25 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'stack' | 'pocketbase' | 'meilisearch' | 'leaflet' | 'umami' | 'cloudflare'>('stack');
   const dialogRef = useRef<HTMLDivElement>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
+
+  const TABS: Array<{ id: 'stack' | 'pocketbase' | 'meilisearch' | 'leaflet' | 'umami' | 'cloudflare'; label: string }> = [
+    { id: 'stack', label: 'Stack Summary' },
+    { id: 'pocketbase', label: 'PocketBase' },
+    { id: 'meilisearch', label: 'Meilisearch' },
+    { id: 'leaflet', label: 'Leaflet / OSM' },
+    { id: 'umami', label: 'Umami' },
+    { id: 'cloudflare', label: 'Cloudflare Edge' },
+  ];
+
+  const handleTabKeyDown = (e: React.KeyboardEvent, index: number) => {
+    const direction = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (direction === 0) return;
+    e.preventDefault();
+    const next = (index + direction + TABS.length) % TABS.length;
+    setActiveTab(TABS[next].id);
+    tabListRef.current?.querySelector<HTMLButtonElement>(`[data-tab="${TABS[next].id}"]`)?.focus();
+  };
 
   useEscapeKey(isOpen, onClose);
   useBodyScrollLock(isOpen);
@@ -48,62 +67,49 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center bg-[#252827] border-b border-white/10 overflow-x-auto text-xs font-mono">
-          <button
-            onClick={() => setActiveTab('stack')}
-            className={`px-4 py-3 flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
-              activeTab === 'stack' ? 'border-[#E5B84B] text-[#E5B84B] bg-white/5 font-bold' : 'border-transparent text-gray-400 hover:text-white'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" /> Stack Summary
-          </button>
-          <button
-            onClick={() => setActiveTab('pocketbase')}
-            className={`px-4 py-3 flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
-              activeTab === 'pocketbase' ? 'border-emerald-400 text-emerald-400 bg-white/5 font-bold' : 'border-transparent text-gray-400 hover:text-white'
-            }`}
-          >
-            <Database className="w-3.5 h-3.5" /> PocketBase ({bookings.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('meilisearch')}
-            className={`px-4 py-3 flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
-              activeTab === 'meilisearch' ? 'border-amber-300 text-amber-300 bg-white/5 font-bold' : 'border-transparent text-gray-400 hover:text-white'
-            }`}
-          >
-            <Search className="w-3.5 h-3.5" /> Meilisearch
-          </button>
-          <button
-            onClick={() => setActiveTab('leaflet')}
-            className={`px-4 py-3 flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
-              activeTab === 'leaflet' ? 'border-sky-300 text-sky-300 bg-white/5 font-bold' : 'border-transparent text-gray-400 hover:text-white'
-            }`}
-          >
-            <Map className="w-3.5 h-3.5" /> Leaflet / OSM
-          </button>
-          <button
-            onClick={() => setActiveTab('umami')}
-            className={`px-4 py-3 flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
-              activeTab === 'umami' ? 'border-purple-300 text-purple-300 bg-white/5 font-bold' : 'border-transparent text-gray-400 hover:text-white'
-            }`}
-          >
-            <BarChart3 className="w-3.5 h-3.5" /> Umami ({umamiEvents.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('cloudflare')}
-            className={`px-4 py-3 flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
-              activeTab === 'cloudflare' ? 'border-orange-400 text-orange-400 bg-white/5 font-bold' : 'border-transparent text-gray-400 hover:text-white'
-            }`}
-          >
-            <Cloud className="w-3.5 h-3.5" /> Cloudflare Edge
-          </button>
+        <div ref={tabListRef} role="tablist" aria-label="Categorías del panel técnico" className="flex items-center bg-[#252827] border-b border-white/10 overflow-x-auto text-xs font-mono">
+          {TABS.map((tab, index) => {
+            const accent =
+              tab.id === 'stack' ? 'border-[#E5B84B] text-[#E5B84B]' :
+              tab.id === 'pocketbase' ? 'border-emerald-400 text-emerald-400' :
+              tab.id === 'meilisearch' ? 'border-amber-300 text-amber-300' :
+              tab.id === 'leaflet' ? 'border-sky-300 text-sky-300' :
+              tab.id === 'umami' ? 'border-purple-300 text-purple-300' : 'border-orange-400 text-orange-400';
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                data-tab={tab.id}
+                role="tab"
+                id={`tech-tab-${tab.id}`}
+                aria-selected={isActive}
+                aria-controls={`tech-panel-${tab.id}`}
+                tabIndex={isActive ? 0 : -1}
+                onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
+                className={`px-4 py-3 flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
+                  isActive ? `${accent} bg-white/5 font-bold` : 'border-transparent text-gray-400 hover:text-white'
+                }`}
+              >
+                {tab.id === 'stack' && <Layers className="w-3.5 h-3.5" />}
+                {tab.id === 'pocketbase' && <Database className="w-3.5 h-3.5" />}
+                {tab.id === 'meilisearch' && <Search className="w-3.5 h-3.5" />}
+                {tab.id === 'leaflet' && <Map className="w-3.5 h-3.5" />}
+                {tab.id === 'umami' && <BarChart3 className="w-3.5 h-3.5" />}
+                {tab.id === 'cloudflare' && <Cloud className="w-3.5 h-3.5" />}
+                {tab.label}
+                {tab.id === 'pocketbase' && ` (${bookings.length})`}
+                {tab.id === 'umami' && ` (${umamiEvents.length})`}
+              </button>
+            );
+          })}
         </div>
 
         {/* Content Body */}
         <div className="flex-grow overflow-y-auto p-6 space-y-6 text-sm">
           
           {activeTab === 'stack' && (
-            <div className="space-y-4">
+            <div role="tabpanel" id="tech-panel-stack" aria-labelledby="tech-tab-stack" className="space-y-4">
               <div className="bg-[#174B3F]/40 p-4 rounded-xl border border-[#174B3F]">
                 <h4 className="font-serif font-bold text-base text-[#E5B84B] mb-2">Arquitectura Tecnológica Solicitada</h4>
                 <p className="text-xs text-gray-300 leading-relaxed">
@@ -144,10 +150,10 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
                 <span className="text-gray-400 block mt-1">Contacto: {COMPANY_INFO.contactPerson} ({COMPANY_INFO.phone})</span>
               </div>
             </div>
-          )}
+            )}
 
           {activeTab === 'pocketbase' && (
-            <div className="space-y-4 font-mono text-xs">
+            <div role="tabpanel" id="tech-panel-pocketbase" aria-labelledby="tech-tab-pocketbase" className="space-y-4 font-mono text-xs">
               <div className="flex items-center justify-between bg-emerald-950/60 p-3 rounded-xl border border-emerald-500/30">
                 <div className="flex items-center gap-2">
                   <Server className="w-4 h-4 text-emerald-400" />
@@ -179,12 +185,12 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
                     </div>
                   ))}
                 </div>
-              )}
+                )}
             </div>
-          )}
+            )}
 
           {activeTab === 'meilisearch' && (
-            <div className="space-y-4 font-mono text-xs">
+            <div role="tabpanel" id="tech-panel-meilisearch" aria-labelledby="tech-tab-meilisearch" className="space-y-4 font-mono text-xs">
               <div className="bg-amber-950/60 p-3 rounded-xl border border-amber-500/30 space-y-1">
                 <div className="text-amber-300 font-bold">Meilisearch Cluster Status: Active</div>
                 <div className="text-gray-300">Índice primario: <code className="text-white">boyaca_tourism_v1</code></div>
@@ -204,10 +210,10 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
                 ))}
               </div>
             </div>
-          )}
+            )}
 
           {activeTab === 'leaflet' && (
-            <div className="space-y-3 font-mono text-xs">
+            <div role="tabpanel" id="tech-panel-leaflet" aria-labelledby="tech-tab-leaflet" className="space-y-3 font-mono text-xs">
               <div className="bg-sky-950/60 p-3 rounded-xl border border-sky-500/30">
                 <div className="text-sky-300 font-bold">Leaflet Engine & OpenStreetMap Tiles</div>
                 <p className="text-gray-300 text-[11px] mt-1">Tiles CDN: tile.openstreetmap.org (EPSG:3857 Projection)</p>
@@ -228,10 +234,10 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
                 </div>
               </div>
             </div>
-          )}
+            )}
 
           {activeTab === 'umami' && (
-            <div className="space-y-3 font-mono text-xs">
+            <div role="tabpanel" id="tech-panel-umami" aria-labelledby="tech-tab-umami" className="space-y-3 font-mono text-xs">
               <div className="bg-purple-950/60 p-3 rounded-xl border border-purple-500/30">
                 <div className="text-purple-300 font-bold">Umami Privacy Analytics Live Event Stream</div>
                 <p className="text-gray-300 text-[11px] mt-1">Conforme a la RGPD • Sin rastreo de Cookies personales</p>
@@ -247,10 +253,10 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
                 ))}
               </div>
             </div>
-          )}
+            )}
 
           {activeTab === 'cloudflare' && (
-            <div className="space-y-3 font-mono text-xs">
+            <div role="tabpanel" id="tech-panel-cloudflare" aria-labelledby="tech-tab-cloudflare" className="space-y-3 font-mono text-xs">
               <div className="bg-orange-950/60 p-3 rounded-xl border border-orange-500/30">
                 <div className="text-orange-300 font-bold">Cloudflare Edge & Security Cache Status</div>
                 <p className="text-gray-300 text-[11px] mt-1">POP: BOG (Bogotá Edge Node) • SSL Full Strict</p>
@@ -271,7 +277,7 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
                 </div>
               </div>
             </div>
-          )}
+            )}
 
         </div>
 

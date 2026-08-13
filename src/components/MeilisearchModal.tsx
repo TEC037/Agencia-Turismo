@@ -23,6 +23,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
   const dialogRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Simulated Meilisearch fast indexing & fuzzy matching
   const searchResults = useMemo(
@@ -37,7 +38,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
 
   useEscapeKey(isOpen, onClose);
   useBodyScrollLock(isOpen);
-  useModalFocus(isOpen, dialogRef);
+  useModalFocus(isOpen, dialogRef, searchInputRef);
 
   if (!isOpen) return null;
 
@@ -68,6 +69,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#174B3F]" />
             <input 
+              ref={searchInputRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}

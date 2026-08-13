@@ -213,13 +213,6 @@ export default function App() {
     recordUmamiEvent('view_plan_detail', `/plans/${plan.id}`);
   };
 
-  const handleCardKeyDown = (e: React.KeyboardEvent, plan: PlanItem) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      openPlanDetail(plan);
-    }
-  };
-
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#F5F0E5] text-[#181d1a] font-sans flex flex-col selection:bg-[#E5B84B] selection:text-[#174B3F]">
@@ -504,10 +497,6 @@ export default function App() {
                       key={plan.id}
                       whileHover={{ y: -6 }}
                       transition={{ duration: 0.3 }}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Ver detalles de ${plan.title}`}
-                      onKeyDown={(e) => handleCardKeyDown(e, plan)}
                       className="bg-[#F5F0E5] editorial-border rounded-xl overflow-hidden shadow-sm flex flex-col group cursor-pointer"
                       onClick={() => openPlanDetail(plan)}
                     >
@@ -538,10 +527,7 @@ export default function App() {
                           </span>
 
                           <button 
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedPlanForDetail(plan);
-                            }}
+                            onClick={() => openPlanDetail(plan)}
                             className="inline-flex items-center text-[#006951] font-semibold text-xs group-hover:text-[#174B3F] transition-colors gap-1.5"
                           >
                             Descubrir <ArrowRight className="w-4 h-4" />
@@ -648,10 +634,6 @@ export default function App() {
                 .map((plan) => (
                   <div 
                     key={plan.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Ver detalles de ${plan.title}`}
-                    onKeyDown={(e) => handleCardKeyDown(e, plan)}
                     className="bg-[#F5F0E5] editorial-border rounded-xl overflow-hidden shadow-sm flex flex-col group cursor-pointer"
                     onClick={() => openPlanDetail(plan)}
                   >
@@ -676,7 +658,13 @@ export default function App() {
                           {plan.priceEstimate}
                         </span>
                         
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => openPlanDetail(plan)}
+                            className="inline-flex items-center text-[#006951] font-semibold text-xs group-hover:text-[#174B3F] transition-colors gap-1"
+                          >
+                            Ver detalles <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
