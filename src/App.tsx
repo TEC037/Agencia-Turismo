@@ -799,7 +799,11 @@ export default function App() {
                       <div>
                         <span className="text-gray-300 text-[10px] block uppercase">Atención Oficial</span>
                         <strong className="text-white text-sm">{COMPANY_INFO.contactPerson}</strong>
-                        <span className="block text-gray-300">{COMPANY_INFO.email}</span>
+                        <span className="block text-gray-300">
+                          <a href={`mailto:${COMPANY_INFO.email}`} className="hover:underline">
+                            {COMPANY_INFO.email}
+                          </a>
+                        </span>
                       </div>
                     </div>
 

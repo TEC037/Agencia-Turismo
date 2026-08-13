@@ -43,6 +43,8 @@ export const TechStackBar: React.FC<TechStackBarProps> = ({
 
         <button 
           onClick={onOpenTechDrawer}
+          aria-haspopup="dialog"
+          aria-expanded={techDrawerOpen}
           className="flex items-center gap-1.5 hover:text-[#E5B84B] transition-colors cursor-pointer"
           title="Meilisearch Engine Status"
         >
@@ -61,6 +63,8 @@ export const TechStackBar: React.FC<TechStackBarProps> = ({
 
         <button 
           onClick={onOpenTechDrawer}
+          aria-haspopup="dialog"
+          aria-expanded={techDrawerOpen}
           className="hidden xl:flex items-center gap-1.5 hover:text-[#E5B84B] transition-colors cursor-pointer"
         >
           <BarChart3 className="w-3.5 h-3.5 text-purple-300" />
@@ -75,6 +79,8 @@ export const TechStackBar: React.FC<TechStackBarProps> = ({
 
         <button 
           onClick={onOpenTechDrawer}
+          aria-haspopup="dialog"
+          aria-expanded={techDrawerOpen}
           className="bg-[#E5B84B] text-[#174B3F] font-semibold px-2.5 py-0.5 rounded hover:bg-white transition-colors text-[11px] flex items-center gap-1"
         >
           <Activity className="w-3 h-3" /> Panel Integraciones
