@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Database, Search, Map, BarChart3, Cloud, Layers, X, RefreshCw, ShieldCheck, CheckCircle2, Server, Cpu } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Database, Search, Map, BarChart3, Cloud, Layers, X, Server, Cpu } from 'lucide-react';
 import { PocketBaseCollectionStatus, MeilisearchStats, UmamiEvent, BookingRequest } from '../types';
 import { COMPANY_INFO } from '../data/companyData';
+import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
 
 interface TechDrawerProps {
   isOpen: boolean;
@@ -15,17 +16,20 @@ interface TechDrawerProps {
 export const TechDrawer: React.FC<TechDrawerProps> = ({
   isOpen,
   onClose,
-  pocketbaseStatus,
   bookings,
   meilisearchStats,
   umamiEvents,
 }) => {
   const [activeTab, setActiveTab] = useState<'stack' | 'pocketbase' | 'meilisearch' | 'leaflet' | 'umami' | 'cloudflare'>('stack');
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEscapeKey(isOpen, onClose);
+  useModalFocus(isOpen, dialogRef);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Panel Técnico Integrado" className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
       <div className="bg-[#181d1a] text-[#F5F0E5] w-full max-w-xl h-full shadow-2xl flex flex-col font-sans animate-in slide-in-from-right duration-300">
         
         {/* Header */}
@@ -37,7 +41,7 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
               <p className="text-xs text-white/80">Boyacá in The World Architecture Ecosystem</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1 rounded hover:bg-white/10 text-white">
+          <button onClick={onClose} className="p-1 rounded hover:bg-white/10 text-white" aria-label="Cerrar panel técnico">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -108,8 +112,8 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
                 <div className="bg-[#252827] p-3 rounded-lg border border-white/10">
-                  <span className="text-[#E5B84B] font-bold block mb-1">⚡ SvelteKit & Motion</span>
-                  <p className="text-gray-400 text-[11px]">Enrutamiento reactivity-driven, Server Side Rendering (SSR) y animaciones fluidas con Framer Motion / Motion Engine.</p>
+                  <span className="text-[#E5B84B] font-bold block mb-1">⚡ React 19 & Vite</span>
+                  <p className="text-gray-400 text-[11px]">Interfaz declarativa con React 19, bundling ultrarrápido con Vite y animaciones fluidas con el motor Motion.</p>
                 </div>
                 <div className="bg-[#252827] p-3 rounded-lg border border-white/10">
                   <span className="text-emerald-400 font-bold block mb-1">🗄️ PocketBase Backend</span>

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Database, Search, Map, BarChart3, Cloud, Layers, Activity, CheckCircle2 } from 'lucide-react';
+import React from 'react';
+import { Database, Search, Map, BarChart3, Cloud, Layers, Activity } from 'lucide-react';
 import { PocketBaseCollectionStatus, MeilisearchStats, UmamiEvent } from '../types';
 
 interface TechStackBarProps {

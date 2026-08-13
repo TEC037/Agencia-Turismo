@@ -1,16 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { ROUTE_LOCATIONS, PLANS_DATA } from '../data/companyData';
-import { RouteLocation, PlanItem } from '../types';
-import { MapPin, Compass, Navigation } from 'lucide-react';
+import { Compass, Navigation } from 'lucide-react';
 
 interface InteractiveMapProps {
-  onSelectPlan?: (plan: PlanItem) => void;
   selectedCategory?: string;
 }
 
-export const InteractiveMap: React.FC<InteractiveMapProps> = ({
-  onSelectPlan,
+const InteractiveMap: React.FC<InteractiveMapProps> = ({
   selectedCategory = 'Todos'
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -19,24 +16,30 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
-    if (!mapInstanceRef.current) {
-      // Center on Boyacá (Tunja coordinates approximately 5.5353, -73.3678)
-      const map = L.map(mapContainerRef.current, {
-        center: [5.6000, -73.4000],
-        zoom: 9,
-        scrollWheelZoom: false
-      });
+    // Center on Boyacá (Tunja coordinates approximately 5.5353, -73.3678)
+    const map = L.map(mapContainerRef.current, {
+      center: [5.6000, -73.4000],
+      zoom: 9,
+      scrollWheelZoom: false
+    });
 
-      // OpenStreetMap Tile Layer
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Boyacá in The World',
-        maxZoom: 18,
-      }).addTo(map);
+    // OpenStreetMap Tile Layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Boyacá in The World',
+      maxZoom: 18,
+    }).addTo(map);
 
-      mapInstanceRef.current = map;
-    }
+    mapInstanceRef.current = map;
 
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
     const map = mapInstanceRef.current;
+    if (!map) return;
 
     // Clear existing markers
     map.eachLayer((layer) => {
@@ -176,3 +179,5 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     </div>
   );
 };
+
+export default InteractiveMap;
