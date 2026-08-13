@@ -3,6 +3,7 @@ import { Search, Zap, X, MapPin, Tag, Clock } from 'lucide-react';
 import { PLANS_DATA, ROUTE_LOCATIONS } from '../data/companyData';
 import { PlanItem, RouteLocation, MeilisearchStats } from '../types';
 import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
+import { searchPlansAndRoutes } from '../utils/search';
 
 interface MeilisearchModalProps {
   isOpen: boolean;
@@ -24,62 +25,10 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
 
   // Simulated Meilisearch fast indexing & fuzzy matching
-  const searchResults = useMemo(() => {
-    const startTime = performance.now();
-
-    const normalizedQuery = query.toLowerCase().trim();
-
-    // Filter plans
-    const matchedPlans = PLANS_DATA.filter((plan) => {
-      const matchCategory = selectedCategory === 'Todos' || plan.category === selectedCategory;
-      if (!matchCategory) return false;
-      if (!normalizedQuery) return true;
-
-      return (
-        plan.title.toLowerCase().includes(normalizedQuery) ||
-        plan.subtitle.toLowerCase().includes(normalizedQuery) ||
-        plan.shortDescription.toLowerCase().includes(normalizedQuery) ||
-        plan.locationName.toLowerCase().includes(normalizedQuery) ||
-        plan.category.toLowerCase().includes(normalizedQuery) ||
-        plan.itinerary.some(i => i.title.toLowerCase().includes(normalizedQuery) || i.activities.some(a => a.toLowerCase().includes(normalizedQuery)))
-      );
-    });
-
-    // Filter routes
-    const matchedRoutes = ROUTE_LOCATIONS.filter((route) => {
-      const matchCategory = selectedCategory === 'Todos' || route.category === selectedCategory;
-      if (!matchCategory) return false;
-      if (!normalizedQuery) return true;
-
-      return (
-        route.name.toLowerCase().includes(normalizedQuery) ||
-        route.municipality.toLowerCase().includes(normalizedQuery) ||
-        route.description.toLowerCase().includes(normalizedQuery) ||
-        route.keyAttractions.some(a => a.toLowerCase().includes(normalizedQuery))
-      );
-    });
-
-    const endTime = performance.now();
-    const processingTimeMs = Math.round((endTime - startTime + Math.random() * 2) * 100) / 100;
-
-    return {
-      plans: matchedPlans,
-      routes: matchedRoutes,
-      timeMs: processingTimeMs,
-      stats: {
-        query: normalizedQuery || '*',
-        processingTimeMs,
-        hitsCount: matchedPlans.length + matchedRoutes.length,
-        facetDistribution: {
-          Cultura: matchedPlans.filter(p => p.category === 'Cultura').length,
-          Esmeraldas: matchedPlans.filter(p => p.category === 'Esmeraldas').length,
-          Naturaleza: matchedPlans.filter(p => p.category === 'Naturaleza').length,
-          Gastronomía: matchedPlans.filter(p => p.category === 'Gastronomía').length,
-          Aventura: matchedPlans.filter(p => p.category === 'Aventura').length,
-        }
-      }
-    };
-  }, [query, selectedCategory]);
+  const searchResults = useMemo(
+    () => searchPlansAndRoutes(query, selectedCategory, PLANS_DATA, ROUTE_LOCATIONS),
+    [query, selectedCategory]
+  );
 
   useEffect(() => {
     if (!isOpen) return;

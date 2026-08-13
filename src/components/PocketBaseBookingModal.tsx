@@ -3,6 +3,7 @@ import { Database, CheckCircle2, X, Send, Calendar, Users, MapPin, Phone, Mail, 
 import { PlanItem, BookingRequest, PocketBaseCollectionStatus } from '../types';
 import { COMPANY_INFO } from '../data/companyData';
 import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
+import { generateBookingId, isValidPhone, PHONE_REGEX } from '../utils/validation';
 
 interface PocketBaseBookingModalProps {
   plan: PlanItem | null;
@@ -46,11 +47,12 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidPhone(formData.phone)) return;
     setSubmitting(true);
 
     submitTimerRef.current = setTimeout(() => {
       const newBooking: BookingRequest = {
-        id: 'PB-REC-' + Math.floor(100000 + Math.random() * 900000),
+        id: generateBookingId(),
         planId: plan.id,
         planTitle: plan.title,
         customerName: formData.name,
@@ -217,7 +219,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
                       type="tel"
                       required
                       inputMode="tel"
-                      pattern="^\+?[0-9][0-9 ()\-]{6,20}$"
+                      pattern={PHONE_REGEX.source}
                       title="Ej. +57 300 123 4567"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
