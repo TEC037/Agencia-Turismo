@@ -29,13 +29,46 @@
     <link rel="preconnect" href="https://lh3.googleusercontent.com">
     <link rel="dns-prefetch" href="https://images.unsplash.com">
     <link rel="dns-prefetch" href="https://tile.openstreetmap.org">
-    <link rel="dns-prefetch" href="https://unpkg.com">
     <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TravelAgency",
+      "name": "Boyacá in The World",
+      "description": "Operador turístico de Boyacá: turismo cultural, gastronomía, esmeraldas, naturaleza y artesanías.",
+      "url": "https://www.boyacaintheworld.com/",
+      "telephone": "+573003007000",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuA8Up3y2Gd54Qr2SkYiSysru-E4_BJuCSsPzheRq7CKMlaUDAnUJeJ93lroYhLOBfqPhveD1sZfgGlkxNcb0uIUEt1yJBVmPAeu4iAo_5BVmrrZ1LYGZmNUjyFS6UUwR43B9k8ipqV9Vbgf0hA2blnUjaQiaQU3oW8QN7HzJf0cYdUK8pjUBRU-yu5HXaTLwNs14rpy7BFeYEZJVTlEu-3RCN61bzg8ArcKeY9jW9hefNpwLBaEu3Is",
+      "priceRange": "$$",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "CO",
+        "addressRegion": "Boyacá",
+        "addressLocality": "Tunja"
+      },
+      "areaServed": {
+        "@type": "State",
+        "name": "Boyacá"
+      },
+      "identifier": {
+        "@type": "PropertyValue",
+        "name": "RNT",
+        "value": "50249"
+      }
+    }
+    </script>
   </head>
   <body class="bg-[#F5F0E5] text-[#181d1a] antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <noscript>
+        <div style="font-family: sans-serif; padding: 3rem; text-align: center;">
+          <h1>Boyacá in The World</h1>
+          <p>Para ver los planes y rutas de Boyacá, activa JavaScript en tu navegador.</p>
+        </div>
+      </noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

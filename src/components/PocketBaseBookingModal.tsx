@@ -179,6 +179,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
                   <input
                     type="text"
                     required
+                    autoComplete="name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Ej. María Fernanda Rodríguez"
@@ -197,6 +198,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
                     <input
                       type="email"
                       required
+                      autoComplete="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="maria@ejemplo.com"
@@ -214,6 +216,9 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
                     <input
                       type="tel"
                       required
+                      inputMode="tel"
+                      pattern="^\+?[0-9][0-9 ()\-]{6,20}$"
+                      title="Ej. +57 300 123 4567"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+57 300 123 4567"
@@ -249,6 +254,8 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
                     <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type="date"
+                      required
+                      min={new Date().toISOString().split('T')[0]}
                       value={formData.date}
                       onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                       className="w-full bg-white border border-[#174B3F]/20 rounded-lg py-2 pl-9 pr-3 text-sm focus:outline-none focus:border-[#174B3F]"
@@ -311,3 +318,6 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
     </div>
   );
 };
+
+
+export default PocketBaseBookingModal;

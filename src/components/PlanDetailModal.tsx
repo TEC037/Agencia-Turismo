@@ -176,3 +176,6 @@ export const PlanDetailModal: React.FC<PlanDetailModalProps> = ({
     </div>
   );
 };
+
+
+export default PlanDetailModal;

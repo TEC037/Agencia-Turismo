@@ -142,6 +142,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
+                aria-pressed={selectedCategory === cat}
                 className={`px-3 py-1 rounded-full whitespace-nowrap transition-all font-semibold ${
                   selectedCategory === cat 
                     ? 'bg-[#174B3F] text-white shadow-sm' 
@@ -244,3 +245,6 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
     </div>
   );
 };
+
+
+export default MeilisearchModal;

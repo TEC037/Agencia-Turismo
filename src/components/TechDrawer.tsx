@@ -282,3 +282,6 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
     </div>
   );
 };
+
+
+export default TechDrawer;

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { ROUTE_LOCATIONS, PLANS_DATA } from '../data/companyData';
 import { Compass, Navigation } from 'lucide-react';
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { motion } from 'motion/react';
+import { motion, MotionConfig } from 'motion/react';
 import { 
   Sparkles, 
   ArrowRight, 
@@ -20,12 +20,21 @@ import { COMPANY_INFO, IMAGES, PLANS_DATA, ROUTE_LOCATIONS, DIFFERENTIATORS } fr
 import { PlanItem, BookingRequest, PocketBaseCollectionStatus, MeilisearchStats, UmamiEvent } from './types';
 
 import { TechStackBar } from './components/TechStackBar';
-import { MeilisearchModal } from './components/MeilisearchModal';
-import { PocketBaseBookingModal } from './components/PocketBaseBookingModal';
-import { PlanDetailModal } from './components/PlanDetailModal';
-import { TechDrawer } from './components/TechDrawer';
+
+const MeilisearchModal = lazy(() => import('./components/MeilisearchModal'));
+const PocketBaseBookingModal = lazy(() => import('./components/PocketBaseBookingModal'));
+const PlanDetailModal = lazy(() => import('./components/PlanDetailModal'));
+const TechDrawer = lazy(() => import('./components/TechDrawer'));
 
 const InteractiveMap = lazy(() => import('./components/InteractiveMap'));
+
+function ModalFallback() {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center">
+      <div className="animate-spin w-8 h-8 border-4 border-[#E5B84B] border-t-transparent rounded-full"></div>
+    </div>
+  );
+}
 
 function MapSkeleton() {
   return (
@@ -96,6 +105,27 @@ export default function App() {
     }
   });
 
+  // Scroll to top whenever the active tab changes
+  const isFirstTabRender = React.useRef(true);
+  useEffect(() => {
+    if (isFirstTabRender.current) {
+      isFirstTabRender.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  }, [activeTab]);
+
+  // Update document title per tab
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      inicio: 'Boyacá in The World | Conecta con el corazón de Colombia',
+      planes: 'Planes de Viaje | Boyacá in The World',
+      rutas: 'Rutas Turísticas | Boyacá in The World',
+      contacto: 'Contacto | Boyacá in The World'
+    };
+    document.title = titles[activeTab] ?? titles.inicio;
+  }, [activeTab]);
+
   // Umami Event Analytics Stream
   const [umamiEvents, setUmamiEvents] = useState<UmamiEvent[]>([
     {
@@ -153,8 +183,29 @@ export default function App() {
     setContactForm({ name: '', email: '', phone: '', message: '' });
   };
 
+  const openPlanDetail = (plan: PlanItem) => {
+    setSelectedPlanForDetail(plan);
+    recordUmamiEvent('view_plan_detail', `/plans/${plan.id}`);
+  };
+
+  const handleCardKeyDown = (e: React.KeyboardEvent, plan: PlanItem) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openPlanDetail(plan);
+    }
+  };
+
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#F5F0E5] text-[#181d1a] font-sans flex flex-col selection:bg-[#E5B84B] selection:text-[#174B3F]">
+
+      {/* Skip link for keyboard & screen-reader users */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-[#174B3F] focus:text-[#F5F0E5] focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold"
+      >
+        Saltar al contenido principal
+      </a>
       
       {/* 1. Tech Stack Live Status Bar */}
       <TechStackBar
@@ -165,7 +216,7 @@ export default function App() {
       />
 
       {/* 2. Sticky Header / TopNavBar */}
-      <nav className="sticky top-0 z-40 bg-[#F5F0E5]/95 backdrop-blur-md border-b border-[#174B3F]/10 transition-all duration-300">
+      <header className="sticky top-0 z-40 bg-[#F5F0E5]/95 backdrop-blur-md border-b border-[#174B3F]/10 transition-all duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between">
           
           {/* Logo */}
@@ -178,7 +229,7 @@ export default function App() {
           </a>
 
           {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-8 text-base">
+          <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-8 text-base">
             <button
               onClick={() => { setActiveTab('inicio'); recordUmamiEvent('nav_tab', '/inicio'); }}
               aria-current={activeTab === 'inicio' ? 'page' : undefined}
@@ -223,7 +274,7 @@ export default function App() {
             >
               Contacto
             </button>
-          </div>
+          </nav>
 
           {/* Right Action Buttons */}
           <div className="hidden md:flex items-center gap-3">
@@ -307,10 +358,10 @@ export default function App() {
             </div>
           </motion.div>
         )}
-      </nav>
+      </header>
 
       {/* Main Container */}
-      <main className="flex-grow">
+      <main id="main-content" className="flex-grow">
         
         {activeTab === 'inicio' && (
           <>
@@ -415,11 +466,12 @@ export default function App() {
                       key={plan.id}
                       whileHover={{ y: -6 }}
                       transition={{ duration: 0.3 }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Ver detalles de ${plan.title}`}
+                      onKeyDown={(e) => handleCardKeyDown(e, plan)}
                       className="bg-[#F5F0E5] editorial-border rounded-xl overflow-hidden shadow-sm flex flex-col group cursor-pointer"
-                      onClick={() => {
-                        setSelectedPlanForDetail(plan);
-                        recordUmamiEvent('view_plan_detail', `/plans/${plan.id}`);
-                      }}
+                      onClick={() => openPlanDetail(plan)}
                     >
                       <div className="h-64 overflow-hidden relative p-1.5">
                         <img 
@@ -538,6 +590,7 @@ export default function App() {
                   <button
                     key={cat}
                     onClick={() => setActiveCategoryFilter(cat)}
+                    aria-pressed={activeCategoryFilter === cat}
                     className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
                       activeCategoryFilter === cat 
                         ? 'bg-[#174B3F] text-white shadow-md' 
@@ -557,8 +610,12 @@ export default function App() {
                 .map((plan) => (
                   <div 
                     key={plan.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Ver detalles de ${plan.title}`}
+                    onKeyDown={(e) => handleCardKeyDown(e, plan)}
                     className="bg-[#F5F0E5] editorial-border rounded-xl overflow-hidden shadow-sm flex flex-col group cursor-pointer"
-                    onClick={() => setSelectedPlanForDetail(plan)}
+                    onClick={() => openPlanDetail(plan)}
                   >
                     <div className="h-56 overflow-hidden relative p-1.5">
                       <img src={plan.image} alt={plan.title} loading="lazy" decoding="async" className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-500" />
@@ -733,6 +790,7 @@ export default function App() {
                       id="contact-name"
                       type="text"
                       required
+                      autoComplete="name"
                       value={contactForm.name}
                       onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
                       placeholder="Tu nombre"
@@ -745,6 +803,7 @@ export default function App() {
                       id="contact-email"
                       type="email"
                       required
+                      autoComplete="email"
                       value={contactForm.email}
                       onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
                       placeholder="tu@correo.com"
@@ -757,6 +816,7 @@ export default function App() {
                       id="contact-phone"
                       type="tel"
                       required
+                      autoComplete="tel"
                       value={contactForm.phone}
                       onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
                       placeholder="+57 300 000 0000"
@@ -821,39 +881,50 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Modals */}
-      <MeilisearchModal
-        isOpen={isMeilisearchOpen}
-        onClose={() => setIsMeilisearchOpen(false)}
-        onSelectPlan={(plan) => setSelectedPlanForDetail(plan)}
-        onSelectRoute={() => setActiveTab('rutas')}
-        onRecordSearchStats={(stats) => setMeilisearchStats(stats)}
-      />
+      {/* Modals (lazy, only loaded when opened) */}
+      <Suspense fallback={<ModalFallback />}>
+        {isMeilisearchOpen && (
+          <MeilisearchModal
+            isOpen={isMeilisearchOpen}
+            onClose={() => setIsMeilisearchOpen(false)}
+            onSelectPlan={(plan) => setSelectedPlanForDetail(plan)}
+            onSelectRoute={() => setActiveTab('rutas')}
+            onRecordSearchStats={(stats) => setMeilisearchStats(stats)}
+          />
+        )}
 
-      <PlanDetailModal
-        plan={selectedPlanForDetail}
-        isOpen={!!selectedPlanForDetail}
-        onClose={() => setSelectedPlanForDetail(null)}
-        onOpenBooking={(plan) => setSelectedPlanForBooking(plan)}
-      />
+        {selectedPlanForDetail && (
+          <PlanDetailModal
+            plan={selectedPlanForDetail}
+            isOpen={!!selectedPlanForDetail}
+            onClose={() => setSelectedPlanForDetail(null)}
+            onOpenBooking={(plan) => setSelectedPlanForBooking(plan)}
+          />
+        )}
 
-      <PocketBaseBookingModal
-        plan={selectedPlanForBooking}
-        isOpen={!!selectedPlanForBooking}
-        onClose={() => setSelectedPlanForBooking(null)}
-        onSaveBooking={handleSaveBooking}
-        pocketbaseStatus={pocketbaseStatus}
-      />
+        {selectedPlanForBooking && (
+          <PocketBaseBookingModal
+            plan={selectedPlanForBooking}
+            isOpen={!!selectedPlanForBooking}
+            onClose={() => setSelectedPlanForBooking(null)}
+            onSaveBooking={handleSaveBooking}
+            pocketbaseStatus={pocketbaseStatus}
+          />
+        )}
 
-      <TechDrawer
-        isOpen={isTechDrawerOpen}
-        onClose={() => setIsTechDrawerOpen(false)}
-        pocketbaseStatus={pocketbaseStatus}
-        bookings={bookings}
-        meilisearchStats={meilisearchStats}
-        umamiEvents={umamiEvents}
-      />
+        {isTechDrawerOpen && (
+          <TechDrawer
+            isOpen={isTechDrawerOpen}
+            onClose={() => setIsTechDrawerOpen(false)}
+            pocketbaseStatus={pocketbaseStatus}
+            bookings={bookings}
+            meilisearchStats={meilisearchStats}
+            umamiEvents={umamiEvents}
+          />
+        )}
+      </Suspense>
 
     </div>
+    </MotionConfig>
   );
 }
