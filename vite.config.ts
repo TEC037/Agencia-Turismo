@@ -10,6 +10,10 @@ export default defineConfig(() => {
     base: './',
     plugins: [react(), tailwindcss()],
     build: {
+      // Output to /docs so GitHub Pages serves the build from main/docs
+      // while the root index.html stays as the Vite dev entry point.
+      outDir: 'docs',
+      emptyOutDir: true,
       rollupOptions: {
         output: {
           manualChunks: {
