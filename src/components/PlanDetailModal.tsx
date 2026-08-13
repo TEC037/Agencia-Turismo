@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { PlanItem } from '../types';
-import { X, Calendar, MapPin, CheckCircle2, Star, Clock, Tag, Compass, ArrowRight } from 'lucide-react';
+import { X, MapPin, CheckCircle2, Star, Clock, Tag, ArrowRight } from 'lucide-react';
+import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
 
 interface PlanDetailModalProps {
   plan: PlanItem | null;
@@ -15,10 +16,15 @@ export const PlanDetailModal: React.FC<PlanDetailModalProps> = ({
   onClose,
   onOpenBooking,
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEscapeKey(isOpen, onClose);
+  useModalFocus(isOpen, dialogRef);
+
   if (!isOpen || !plan) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={plan.title} className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-[#F5F0E5] border border-[#174B3F]/20 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden font-sans my-8 max-h-[90vh] flex flex-col">
         
         {/* Header Image Hero */}
@@ -29,6 +35,7 @@ export const PlanDetailModal: React.FC<PlanDetailModalProps> = ({
           <button 
             onClick={onClose}
             className="absolute top-4 right-4 bg-black/40 hover:bg-black/70 text-white p-2 rounded-full backdrop-blur-md transition-colors"
+            aria-label="Cerrar"
           >
             <X className="w-5 h-5" />
           </button>
@@ -169,3 +176,6 @@ export const PlanDetailModal: React.FC<PlanDetailModalProps> = ({
     </div>
   );
 };
+
+
+export default PlanDetailModal;

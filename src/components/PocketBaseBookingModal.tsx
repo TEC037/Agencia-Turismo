@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Database, CheckCircle2, AlertCircle, X, Send, Calendar, Users, MapPin, Phone, Mail, User } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Database, CheckCircle2, X, Send, Calendar, Users, MapPin, Phone, Mail, User } from 'lucide-react';
 import { PlanItem, BookingRequest, PocketBaseCollectionStatus } from '../types';
 import { COMPANY_INFO } from '../data/companyData';
+import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
 
 interface PocketBaseBookingModalProps {
   plan: PlanItem | null;
@@ -16,7 +17,6 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
   isOpen,
   onClose,
   onSaveBooking,
-  pocketbaseStatus
 }) => {
   const [formData, setFormData] = useState({
     name: '',
@@ -30,6 +30,17 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
 
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<BookingRequest | null>(null);
+  const submitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
+    };
+  }, []);
+
+  useEscapeKey(isOpen, onClose);
+  useModalFocus(isOpen, dialogRef);
 
   if (!isOpen || !plan) return null;
 
@@ -37,7 +48,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
     e.preventDefault();
     setSubmitting(true);
 
-    setTimeout(() => {
+    submitTimerRef.current = setTimeout(() => {
       const newBooking: BookingRequest = {
         id: 'PB-REC-' + Math.floor(100000 + Math.random() * 900000),
         planId: plan.id,
@@ -65,7 +76,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Reserva mediante PocketBase" className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-[#F5F0E5] border border-[#174B3F]/20 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden font-sans my-8">
         
         {/* Header */}
@@ -80,6 +91,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
           <button 
             onClick={handleResetAndClose}
             className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+            aria-label="Cerrar"
           >
             <X className="w-5 h-5" />
           </button>
@@ -167,6 +179,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
                   <input
                     type="text"
                     required
+                    autoComplete="name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Ej. María Fernanda Rodríguez"
@@ -185,6 +198,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
                     <input
                       type="email"
                       required
+                      autoComplete="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="maria@ejemplo.com"
@@ -202,6 +216,9 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
                     <input
                       type="tel"
                       required
+                      inputMode="tel"
+                      pattern="^\+?[0-9][0-9 ()\-]{6,20}$"
+                      title="Ej. +57 300 123 4567"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+57 300 123 4567"
@@ -237,6 +254,8 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
                     <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type="date"
+                      required
+                      min={new Date().toISOString().split('T')[0]}
                       value={formData.date}
                       onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                       className="w-full bg-white border border-[#174B3F]/20 rounded-lg py-2 pl-9 pr-3 text-sm focus:outline-none focus:border-[#174B3F]"
@@ -299,3 +318,6 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
     </div>
   );
 };
+
+
+export default PocketBaseBookingModal;

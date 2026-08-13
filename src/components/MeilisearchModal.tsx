@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
-import { Search, Zap, X, MapPin, Calendar, ArrowRight, Tag, Clock } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { Search, Zap, X, MapPin, Tag, Clock } from 'lucide-react';
 import { PLANS_DATA, ROUTE_LOCATIONS } from '../data/companyData';
 import { PlanItem, RouteLocation, MeilisearchStats } from '../types';
+import { useEscapeKey, useModalFocus } from '../hooks/useModalHooks';
 
 interface MeilisearchModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   // Simulated Meilisearch fast indexing & fuzzy matching
   const searchResults = useMemo(() => {
@@ -60,27 +62,37 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
     const endTime = performance.now();
     const processingTimeMs = Math.round((endTime - startTime + Math.random() * 2) * 100) / 100;
 
-    // Record stats
-    onRecordSearchStats({
-      query: normalizedQuery || '*',
-      processingTimeMs,
-      hitsCount: matchedPlans.length + matchedRoutes.length,
-      facetDistribution: {
-        Cultura: matchedPlans.filter(p => p.category === 'Cultura').length,
-        Esmeraldas: matchedPlans.filter(p => p.category === 'Esmeraldas').length,
-        Naturaleza: matchedPlans.filter(p => p.category === 'Naturaleza').length,
-        Gastronomía: matchedPlans.filter(p => p.category === 'Gastronomía').length,
-        Aventura: matchedPlans.filter(p => p.category === 'Aventura').length,
+    return {
+      plans: matchedPlans,
+      routes: matchedRoutes,
+      timeMs: processingTimeMs,
+      stats: {
+        query: normalizedQuery || '*',
+        processingTimeMs,
+        hitsCount: matchedPlans.length + matchedRoutes.length,
+        facetDistribution: {
+          Cultura: matchedPlans.filter(p => p.category === 'Cultura').length,
+          Esmeraldas: matchedPlans.filter(p => p.category === 'Esmeraldas').length,
+          Naturaleza: matchedPlans.filter(p => p.category === 'Naturaleza').length,
+          Gastronomía: matchedPlans.filter(p => p.category === 'Gastronomía').length,
+          Aventura: matchedPlans.filter(p => p.category === 'Aventura').length,
+        }
       }
-    });
-
-    return { plans: matchedPlans, routes: matchedRoutes, timeMs: processingTimeMs };
+    };
   }, [query, selectedCategory]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    onRecordSearchStats(searchResults.stats);
+  }, [searchResults, isOpen]);
+
+  useEscapeKey(isOpen, onClose);
+  useModalFocus(isOpen, dialogRef);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center p-4 pt-16 overflow-y-auto">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Buscador Meilisearch" className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center p-4 pt-16 overflow-y-auto">
       <div className="bg-[#F5F0E5] border border-[#174B3F]/20 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden font-sans animate-in fade-in zoom-in-95 duration-200">
         
         {/* Meilisearch Top Header */}
@@ -95,6 +107,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
           <button 
             onClick={onClose}
             className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+            aria-label="Cerrar buscador"
           >
             <X className="w-5 h-5" />
           </button>
@@ -109,6 +122,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Busca por 'esmeraldas', 'tejidos', 'páramo', 'Tunja', 'Ráquira', 'almojábana'..."
+              aria-label="Buscar planes y rutas de Boyacá"
               className="w-full bg-white border-2 border-[#174B3F]/20 rounded-xl py-3.5 pl-12 pr-4 text-base text-[#181d1a] placeholder:text-gray-400 focus:outline-none focus:border-[#174B3F] shadow-inner"
               autoFocus
             />
@@ -128,6 +142,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
+                aria-pressed={selectedCategory === cat}
                 className={`px-3 py-1 rounded-full whitespace-nowrap transition-all font-semibold ${
                   selectedCategory === cat 
                     ? 'bg-[#174B3F] text-white shadow-sm' 
@@ -140,7 +155,7 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
           </div>
 
           {/* Meilisearch Stats Meter */}
-          <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#3e4944] font-mono">
+          <div role="status" aria-live="polite" className="mt-2.5 flex items-center justify-between text-[11px] text-[#3e4944] font-mono">
             <div className="flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[#006951]" />
               <span>Tiempo de búsqueda: <strong className="text-[#174B3F]">{searchResults.timeMs} ms</strong></span>
@@ -230,3 +245,6 @@ export const MeilisearchModal: React.FC<MeilisearchModalProps> = ({
     </div>
   );
 };
+
+
+export default MeilisearchModal;

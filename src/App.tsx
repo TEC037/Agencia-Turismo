@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { motion, MotionConfig } from 'motion/react';
 import { 
   Sparkles, 
   ArrowRight, 
@@ -9,32 +9,51 @@ import {
   Menu, 
   X, 
   Search, 
-  Compass, 
-  MapPin, 
   Phone, 
   Mail, 
-  Calendar, 
-  Send, 
-  ExternalLink,
   ShieldCheck,
   CheckCircle2,
   Plane
 } from 'lucide-react';
 
 import { COMPANY_INFO, IMAGES, PLANS_DATA, ROUTE_LOCATIONS, DIFFERENTIATORS } from './data/companyData';
-import { PlanItem, RouteLocation, BookingRequest, PocketBaseCollectionStatus, MeilisearchStats, UmamiEvent } from './types';
+import { PlanItem, BookingRequest, PocketBaseCollectionStatus, MeilisearchStats, UmamiEvent } from './types';
 
 import { TechStackBar } from './components/TechStackBar';
-import { InteractiveMap } from './components/InteractiveMap';
-import { MeilisearchModal } from './components/MeilisearchModal';
-import { PocketBaseBookingModal } from './components/PocketBaseBookingModal';
-import { PlanDetailModal } from './components/PlanDetailModal';
-import { TechDrawer } from './components/TechDrawer';
+
+const MeilisearchModal = lazy(() => import('./components/MeilisearchModal'));
+const PocketBaseBookingModal = lazy(() => import('./components/PocketBaseBookingModal'));
+const PlanDetailModal = lazy(() => import('./components/PlanDetailModal'));
+const TechDrawer = lazy(() => import('./components/TechDrawer'));
+
+const InteractiveMap = lazy(() => import('./components/InteractiveMap'));
+
+function ModalFallback() {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center">
+      <div className="animate-spin w-8 h-8 border-4 border-[#E5B84B] border-t-transparent rounded-full"></div>
+    </div>
+  );
+}
+
+function MapSkeleton() {
+  return (
+    <div className="bg-[#F5F0E5] editorial-border rounded-xl p-4 sm:p-6 shadow-sm">
+      <div className="h-[450px] rounded-xl bg-[#ebefeb] animate-pulse flex items-center justify-center text-sm text-[#3e4944] font-sans">
+        Cargando mapa interactivo de Boyacá…
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   // Navigation State
   const [activeTab, setActiveTab] = useState<'inicio' | 'planes' | 'rutas' | 'contacto'>('inicio');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Contact Form State
+  const [contactForm, setContactForm] = useState({ name: '', email: '', phone: '', message: '' });
+  const [contactSent, setContactSent] = useState(false);
 
   // Modals & Panels State
   const [isMeilisearchOpen, setIsMeilisearchOpen] = useState(false);
@@ -86,6 +105,27 @@ export default function App() {
     }
   });
 
+  // Scroll to top whenever the active tab changes
+  const isFirstTabRender = React.useRef(true);
+  useEffect(() => {
+    if (isFirstTabRender.current) {
+      isFirstTabRender.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  }, [activeTab]);
+
+  // Update document title per tab
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      inicio: 'Boyacá in The World | Conecta con el corazón de Colombia',
+      planes: 'Planes de Viaje | Boyacá in The World',
+      rutas: 'Rutas Turísticas | Boyacá in The World',
+      contacto: 'Contacto | Boyacá in The World'
+    };
+    document.title = titles[activeTab] ?? titles.inicio;
+  }, [activeTab]);
+
   // Umami Event Analytics Stream
   const [umamiEvents, setUmamiEvents] = useState<UmamiEvent[]>([
     {
@@ -101,7 +141,7 @@ export default function App() {
   // Log Umami Analytics Events
   const recordUmamiEvent = (eventType: string, url: string) => {
     const newEvent: UmamiEvent = {
-      id: 'evt-' + Math.random().toString(36).substr(2, 6),
+      id: 'evt-' + Math.random().toString(36).slice(2, 8),
       type: eventType,
       url,
       timestamp: new Date().toISOString(),
@@ -126,8 +166,46 @@ export default function App() {
     window.open(COMPANY_INFO.flightBookingUrl, '_blank');
   };
 
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      inicio: 'Boyacá in The World | Conecta con el corazón de Colombia',
+      planes: 'Planes Turísticos | Boyacá in The World',
+      rutas: 'Rutas y Municipios | Boyacá in The World',
+      contacto: 'Contacto | Boyacá in The World',
+    };
+    document.title = titles[activeTab] ?? titles.inicio;
+  }, [activeTab]);
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setContactSent(true);
+    recordUmamiEvent('contact_submit', '/contacto');
+    setContactForm({ name: '', email: '', phone: '', message: '' });
+  };
+
+  const openPlanDetail = (plan: PlanItem) => {
+    setSelectedPlanForDetail(plan);
+    recordUmamiEvent('view_plan_detail', `/plans/${plan.id}`);
+  };
+
+  const handleCardKeyDown = (e: React.KeyboardEvent, plan: PlanItem) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openPlanDetail(plan);
+    }
+  };
+
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#F5F0E5] text-[#181d1a] font-sans flex flex-col selection:bg-[#E5B84B] selection:text-[#174B3F]">
+
+      {/* Skip link for keyboard & screen-reader users */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-[#174B3F] focus:text-[#F5F0E5] focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold"
+      >
+        Saltar al contenido principal
+      </a>
       
       {/* 1. Tech Stack Live Status Bar */}
       <TechStackBar
@@ -138,7 +216,7 @@ export default function App() {
       />
 
       {/* 2. Sticky Header / TopNavBar */}
-      <nav className="sticky top-0 z-40 bg-[#F5F0E5]/95 backdrop-blur-md border-b border-[#174B3F]/10 transition-all duration-300">
+      <header className="sticky top-0 z-40 bg-[#F5F0E5]/95 backdrop-blur-md border-b border-[#174B3F]/10 transition-all duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between">
           
           {/* Logo */}
@@ -151,9 +229,10 @@ export default function App() {
           </a>
 
           {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-8 text-base">
+          <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-8 text-base">
             <button
               onClick={() => { setActiveTab('inicio'); recordUmamiEvent('nav_tab', '/inicio'); }}
+              aria-current={activeTab === 'inicio' ? 'page' : undefined}
               className={`pb-0.5 transition-all font-semibold ${
                 activeTab === 'inicio' 
                   ? 'text-[#174B3F] border-b-2 border-[#174B3F]' 
@@ -164,6 +243,7 @@ export default function App() {
             </button>
             <button
               onClick={() => { setActiveTab('planes'); recordUmamiEvent('nav_tab', '/planes'); }}
+              aria-current={activeTab === 'planes' ? 'page' : undefined}
               className={`pb-0.5 transition-all font-semibold ${
                 activeTab === 'planes' 
                   ? 'text-[#174B3F] border-b-2 border-[#174B3F]' 
@@ -174,6 +254,7 @@ export default function App() {
             </button>
             <button
               onClick={() => { setActiveTab('rutas'); recordUmamiEvent('nav_tab', '/rutas'); }}
+              aria-current={activeTab === 'rutas' ? 'page' : undefined}
               className={`pb-0.5 transition-all font-semibold ${
                 activeTab === 'rutas' 
                   ? 'text-[#174B3F] border-b-2 border-[#174B3F]' 
@@ -184,6 +265,7 @@ export default function App() {
             </button>
             <button
               onClick={() => { setActiveTab('contacto'); recordUmamiEvent('nav_tab', '/contacto'); }}
+              aria-current={activeTab === 'contacto' ? 'page' : undefined}
               className={`pb-0.5 transition-all font-semibold ${
                 activeTab === 'contacto' 
                   ? 'text-[#174B3F] border-b-2 border-[#174B3F]' 
@@ -192,7 +274,7 @@ export default function App() {
             >
               Contacto
             </button>
-          </div>
+          </nav>
 
           {/* Right Action Buttons */}
           <div className="hidden md:flex items-center gap-3">
@@ -200,6 +282,7 @@ export default function App() {
               onClick={() => { setIsMeilisearchOpen(true); recordUmamiEvent('open_search', '/search'); }}
               className="p-2 rounded-full border border-[#174B3F]/20 text-[#174B3F] hover:bg-[#174B3F] hover:text-white transition-all cursor-pointer"
               title="Buscador Meilisearch"
+              aria-label="Abrir buscador Meilisearch"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -217,12 +300,15 @@ export default function App() {
             <button
               onClick={() => setIsMeilisearchOpen(true)}
               className="p-2 rounded-lg text-[#174B3F]"
+              aria-label="Abrir buscador Meilisearch"
             >
               <Search className="w-5 h-5" />
             </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg text-[#174B3F]"
+              aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -272,10 +358,10 @@ export default function App() {
             </div>
           </motion.div>
         )}
-      </nav>
+      </header>
 
       {/* Main Container */}
-      <main className="flex-grow">
+      <main id="main-content" className="flex-grow">
         
         {activeTab === 'inicio' && (
           <>
@@ -285,6 +371,8 @@ export default function App() {
                 <img 
                   src={IMAGES.hero} 
                   alt="Boyacá landscapes" 
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover object-center scale-105 transform transition-transform duration-1000"
                 />
                 <div className="absolute inset-0 bg-[#174B3F]/45 backdrop-contrast-105"></div>
@@ -378,16 +466,19 @@ export default function App() {
                       key={plan.id}
                       whileHover={{ y: -6 }}
                       transition={{ duration: 0.3 }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Ver detalles de ${plan.title}`}
+                      onKeyDown={(e) => handleCardKeyDown(e, plan)}
                       className="bg-[#F5F0E5] editorial-border rounded-xl overflow-hidden shadow-sm flex flex-col group cursor-pointer"
-                      onClick={() => {
-                        setSelectedPlanForDetail(plan);
-                        recordUmamiEvent('view_plan_detail', `/plans/${plan.id}`);
-                      }}
+                      onClick={() => openPlanDetail(plan)}
                     >
                       <div className="h-64 overflow-hidden relative p-1.5">
                         <img 
                           src={plan.image} 
                           alt={plan.title} 
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-700"
                         />
                         <div className="absolute top-4 left-4 bg-[#E5B84B] text-[#181d1a] px-3.5 py-1 rounded-full font-semibold text-xs shadow-md">
@@ -428,10 +519,11 @@ export default function App() {
             {/* 6. Interactive OpenStreetMap Section */}
             <section className="py-16 px-4 sm:px-8 bg-[#F5F0E5]">
               <div className="max-w-7xl mx-auto">
-                <InteractiveMap 
-                  selectedCategory={activeCategoryFilter}
-                  onSelectPlan={(plan) => setSelectedPlanForDetail(plan)}
-                />
+                <Suspense fallback={<MapSkeleton />}>
+                  <InteractiveMap 
+                    selectedCategory={activeCategoryFilter}
+                  />
+                </Suspense>
               </div>
             </section>
 
@@ -498,6 +590,7 @@ export default function App() {
                   <button
                     key={cat}
                     onClick={() => setActiveCategoryFilter(cat)}
+                    aria-pressed={activeCategoryFilter === cat}
                     className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
                       activeCategoryFilter === cat 
                         ? 'bg-[#174B3F] text-white shadow-md' 
@@ -517,11 +610,15 @@ export default function App() {
                 .map((plan) => (
                   <div 
                     key={plan.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Ver detalles de ${plan.title}`}
+                    onKeyDown={(e) => handleCardKeyDown(e, plan)}
                     className="bg-[#F5F0E5] editorial-border rounded-xl overflow-hidden shadow-sm flex flex-col group cursor-pointer"
-                    onClick={() => setSelectedPlanForDetail(plan)}
+                    onClick={() => openPlanDetail(plan)}
                   >
                     <div className="h-56 overflow-hidden relative p-1.5">
-                      <img src={plan.image} alt={plan.title} className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-500" />
+                      <img src={plan.image} alt={plan.title} loading="lazy" decoding="async" className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-500" />
                       <span className="absolute top-4 left-4 bg-[#E5B84B] text-[#181d1a] px-3 py-1 rounded-full font-bold text-xs shadow">
                         {plan.category}
                       </span>
@@ -575,12 +672,14 @@ export default function App() {
               </p>
             </div>
 
-            <InteractiveMap selectedCategory={activeCategoryFilter} />
+            <Suspense fallback={<MapSkeleton />}>
+              <InteractiveMap selectedCategory={activeCategoryFilter} />
+            </Suspense>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-6">
               {ROUTE_LOCATIONS.map((route) => (
                 <div key={route.id} className="bg-white p-5 rounded-xl editorial-border shadow-sm space-y-3">
-                  <img src={route.image} alt={route.name} className="w-full h-40 object-cover rounded-lg" />
+                  <img src={route.image} alt={route.name} loading="lazy" decoding="async" className="w-full h-40 object-cover rounded-lg" />
                   <span className="bg-[#174B3F] text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">
                     {route.municipality}
                   </span>
@@ -673,25 +772,68 @@ export default function App() {
               {/* Direct Form */}
               <div className="bg-white p-8 rounded-2xl editorial-border shadow-sm space-y-4">
                 <h3 className="font-serif font-bold text-xl text-[#174B3F]">Envíanos un Mensaje</h3>
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  alert('¡Gracias por tu mensaje! Tu consulta ha sido enviada al equipo oficial de Boyacá in The World.');
-                }} className="space-y-3">
+
+                {contactSent && (
+                  <div role="status" className="bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl p-4 text-sm flex items-start gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+                    <div>
+                      <strong>¡Gracias por tu mensaje!</strong>
+                      <p className="text-emerald-700 mt-0.5">Tu consulta ha sido enviada al equipo oficial de Boyacá in The World. Te contactaremos pronto.</p>
+                    </div>
+                  </div>
+                )}
+
+                <form onSubmit={handleContactSubmit} className="space-y-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#174B3F] mb-1">Nombre Completo</label>
-                    <input type="text" required placeholder="Tu nombre" className="w-full border border-[#174B3F]/20 rounded-lg p-2.5 text-sm" />
+                    <label className="block text-xs font-bold text-[#174B3F] mb-1" htmlFor="contact-name">Nombre Completo</label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      required
+                      autoComplete="name"
+                      value={contactForm.name}
+                      onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                      placeholder="Tu nombre"
+                      className="w-full border border-[#174B3F]/20 rounded-lg p-2.5 text-sm"
+                    />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#174B3F] mb-1">Correo Electrónico</label>
-                    <input type="email" required placeholder="tu@correo.com" className="w-full border border-[#174B3F]/20 rounded-lg p-2.5 text-sm" />
+                    <label className="block text-xs font-bold text-[#174B3F] mb-1" htmlFor="contact-email">Correo Electrónico</label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={contactForm.email}
+                      onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                      placeholder="tu@correo.com"
+                      className="w-full border border-[#174B3F]/20 rounded-lg p-2.5 text-sm"
+                    />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#174B3F] mb-1">Teléfono</label>
-                    <input type="tel" required placeholder="+57 300 000 0000" className="w-full border border-[#174B3F]/20 rounded-lg p-2.5 text-sm" />
+                    <label className="block text-xs font-bold text-[#174B3F] mb-1" htmlFor="contact-phone">Teléfono</label>
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      required
+                      autoComplete="tel"
+                      value={contactForm.phone}
+                      onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
+                      placeholder="+57 300 000 0000"
+                      className="w-full border border-[#174B3F]/20 rounded-lg p-2.5 text-sm"
+                    />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#174B3F] mb-1">Mensaje o Inquietud</label>
-                    <textarea rows={3} required placeholder="¿En qué plan o fecha estás interesado/a?" className="w-full border border-[#174B3F]/20 rounded-lg p-2.5 text-sm"></textarea>
+                    <label className="block text-xs font-bold text-[#174B3F] mb-1" htmlFor="contact-message">Mensaje o Inquietud</label>
+                    <textarea
+                      id="contact-message"
+                      rows={3}
+                      required
+                      value={contactForm.message}
+                      onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+                      placeholder="¿En qué plan o fecha estás interesado/a?"
+                      className="w-full border border-[#174B3F]/20 rounded-lg p-2.5 text-sm"
+                    ></textarea>
                   </div>
                   <button type="submit" className="w-full bg-[#006951] text-white py-3 rounded-full font-bold text-sm hover:bg-[#174B3F] transition-colors shadow">
                     Enviar Mensaje
@@ -739,39 +881,50 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Modals */}
-      <MeilisearchModal
-        isOpen={isMeilisearchOpen}
-        onClose={() => setIsMeilisearchOpen(false)}
-        onSelectPlan={(plan) => setSelectedPlanForDetail(plan)}
-        onSelectRoute={(route) => setActiveTab('rutas')}
-        onRecordSearchStats={(stats) => setMeilisearchStats(stats)}
-      />
+      {/* Modals (lazy, only loaded when opened) */}
+      <Suspense fallback={<ModalFallback />}>
+        {isMeilisearchOpen && (
+          <MeilisearchModal
+            isOpen={isMeilisearchOpen}
+            onClose={() => setIsMeilisearchOpen(false)}
+            onSelectPlan={(plan) => setSelectedPlanForDetail(plan)}
+            onSelectRoute={() => setActiveTab('rutas')}
+            onRecordSearchStats={(stats) => setMeilisearchStats(stats)}
+          />
+        )}
 
-      <PlanDetailModal
-        plan={selectedPlanForDetail}
-        isOpen={!!selectedPlanForDetail}
-        onClose={() => setSelectedPlanForDetail(null)}
-        onOpenBooking={(plan) => setSelectedPlanForBooking(plan)}
-      />
+        {selectedPlanForDetail && (
+          <PlanDetailModal
+            plan={selectedPlanForDetail}
+            isOpen={!!selectedPlanForDetail}
+            onClose={() => setSelectedPlanForDetail(null)}
+            onOpenBooking={(plan) => setSelectedPlanForBooking(plan)}
+          />
+        )}
 
-      <PocketBaseBookingModal
-        plan={selectedPlanForBooking}
-        isOpen={!!selectedPlanForBooking}
-        onClose={() => setSelectedPlanForBooking(null)}
-        onSaveBooking={handleSaveBooking}
-        pocketbaseStatus={pocketbaseStatus}
-      />
+        {selectedPlanForBooking && (
+          <PocketBaseBookingModal
+            plan={selectedPlanForBooking}
+            isOpen={!!selectedPlanForBooking}
+            onClose={() => setSelectedPlanForBooking(null)}
+            onSaveBooking={handleSaveBooking}
+            pocketbaseStatus={pocketbaseStatus}
+          />
+        )}
 
-      <TechDrawer
-        isOpen={isTechDrawerOpen}
-        onClose={() => setIsTechDrawerOpen(false)}
-        pocketbaseStatus={pocketbaseStatus}
-        bookings={bookings}
-        meilisearchStats={meilisearchStats}
-        umamiEvents={umamiEvents}
-      />
+        {isTechDrawerOpen && (
+          <TechDrawer
+            isOpen={isTechDrawerOpen}
+            onClose={() => setIsTechDrawerOpen(false)}
+            pocketbaseStatus={pocketbaseStatus}
+            bookings={bookings}
+            meilisearchStats={meilisearchStats}
+            umamiEvents={umamiEvents}
+          />
+        )}
+      </Suspense>
 
     </div>
+    </MotionConfig>
   );
 }
