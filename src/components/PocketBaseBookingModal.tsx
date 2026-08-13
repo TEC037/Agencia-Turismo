@@ -79,7 +79,7 @@ export const PocketBaseBookingModal: React.FC<PocketBaseBookingModalProps> = ({
   };
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Reserva mediante PocketBase" className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Reserva mediante PocketBase" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-[#F5F0E5] border border-[#174B3F]/20 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden font-sans my-8">
         
         {/* Header */}

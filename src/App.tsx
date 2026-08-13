@@ -183,6 +183,24 @@ export default function App() {
     document.title = titles[activeTab] ?? titles.inicio;
   }, [activeTab]);
 
+  // Press "/" to open the Meilisearch finder (skips form fields)
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target?.isContentEditable ?? false);
+      if (isTyping) return;
+      e.preventDefault();
+      setIsMeilisearchOpen(true);
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setContactSent(true);
@@ -837,6 +855,9 @@ export default function App() {
                       type="tel"
                       required
                       autoComplete="tel"
+                      inputMode="tel"
+                      pattern="^\+?[0-9][0-9 ()\-]{6,20}$"
+                      title="Ej. +57 300 000 0000"
                       value={contactForm.phone}
                       onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
                       placeholder="+57 300 000 0000"

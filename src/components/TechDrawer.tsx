@@ -30,7 +30,7 @@ export const TechDrawer: React.FC<TechDrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Panel Técnico Integrado" className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Panel Técnico Integrado" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
       <div className="bg-[#181d1a] text-[#F5F0E5] w-full max-w-xl h-full shadow-2xl flex flex-col font-sans animate-in slide-in-from-right duration-300">
         
         {/* Header */}
