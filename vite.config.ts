@@ -5,6 +5,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Relative base so the build works on both GitHub Pages project URLs
+    // (https://TEC037.github.io/Agencia-Turismo/) and custom domains.
+    base: './',
     plugins: [react(), tailwindcss()],
     build: {
       rollupOptions: {
